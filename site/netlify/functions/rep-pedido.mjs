@@ -2,7 +2,7 @@
 // e manda tudo para a Fuzza pelo formulário "pedido-representante" do Netlify Forms (e-mail configurado no Netlify).
 import {
   lerJsonSeguro, erro, json, txt, txtLongo, digitos, cnpjValido, emailValido, lerEndereco, lojas,
-  repDaSessao, excedeuLimite, enviarFormulario, emLinhas, fmtCpf, fmtCnpj, fmtTel, fmtEndereco, fmtData, fmtCep
+  repDaSessao, excedeuLimite, enviarFormulario, emLinhas, enviarSmtp, smtpConfigurado, esc, fmtCpf, fmtCnpj, fmtTel, fmtEndereco, fmtData, fmtCep
 } from '../lib/comum.mjs'
 import { randomBytes } from 'node:crypto'
 
@@ -153,7 +153,49 @@ export default async (req, context) => {
     return json(502, { ok: false, numero, erro: `Seu pedido foi salvo com o número ${numero}, mas não conseguimos avisar a Fuzza agora. Avise a equipe da Fuzza informando esse número.` })
   }
 
-  return json(200, { ok: true, numero })
+  // ---------- cópia para o representante (melhor esforço: se falhar, o pedido segue valendo) ----------
+  let copia = false
+  if (smtpConfigurado()) {
+    const teste = context?.deploy?.context && context.deploy.context !== 'production'
+    const r = await enviarSmtp({
+      para: rep.email,
+      assunto: `${teste ? '[TESTE] ' : ''}Cópia do seu pedido ${numero} | ${cliente.razaoSocial}`,
+      html: htmlCopia({ numero, quando, rep, itens, totalTexto, condicoes, secCli, secCond }),
+      texto: [
+        `Olá, ${rep.nome.split(' ')[0]}. Recebemos o seu pedido e ele já está com a equipe comercial da Fuzza.`,
+        `PEDIDO Nº ${numero} | enviado em ${quando}`,
+        `== CLIENTE A FATURAR ==\n${secCli.map(([a, b]) => `${a}: ${b}`).join('\n')}`,
+        `== PRODUTOS ==\n${linhaItens.replace(/\t/g, '')}\nTOTAL: ${totalTexto}`,
+        `== PAGAMENTO E ENTREGA ==\n${secCond.map(([a, b]) => `${a}: ${b}`).join('\n')}`,
+        condicoes.observacoes ? `== OBSERVAÇÕES ==\n${condicoes.observacoes}` : '',
+        'Este e-mail é automático. Para falar sobre o pedido, procure a equipe comercial da Fuzza informando o número acima.'
+      ].filter(Boolean).join('\n\n')
+    })
+    copia = r.ok
+    if (!r.ok) console.error('[rep-pedido] cópia ao representante não enviada:', r.motivo)
+  }
+
+  return json(200, { ok: true, numero, copia })
+}
+
+function htmlCopia({ numero, quando, rep, itens, totalTexto, condicoes, secCli, secCond }) {
+  const tabela = (linhas) => `<table cellpadding="6" style="border-collapse:collapse;width:100%;font-size:14px">${linhas.map(([a, b]) => `<tr><td style="width:38%;color:#555;border-bottom:1px solid #eee;vertical-align:top"><b>${esc(a)}</b></td><td style="border-bottom:1px solid #eee">${esc(b)}</td></tr>`).join('')}</table>`
+  const titulo = (t) => `<h2 style="margin:26px 0 8px;font-size:16px;color:#13162a;border-left:4px solid #fbbf26;padding-left:8px">${esc(t)}</h2>`
+  const th = (t, al = 'left') => `<th style="text-align:${al};padding:6px;background:#13162a;color:#fff;font-size:13px">${t}</th>`
+  const td = (t, al = 'left') => `<td style="text-align:${al};padding:6px;border-bottom:1px solid #eee;font-size:14px;vertical-align:top">${t}</td>`
+  const tabItens = `<table cellpadding="0" style="border-collapse:collapse;width:100%">
+<tr>${th('#')}${th('Código')}${th('Produto')}${th('Qtd', 'right')}${th('Un')}${th('Preço un.', 'right')}${th('Desc.', 'right')}${th('Total', 'right')}</tr>
+${itens.map((it, i) => `<tr>${td(i + 1)}${td(esc(it.codigo || '-'))}${td(esc(it.descricao) + (it.acabamento ? `<br><span style="color:#777">${esc(it.acabamento)}</span>` : ''))}${td(fmtQtd(it.quantidade), 'right')}${td(esc(it.unidade))}${td(it.preco === null ? 'a definir' : brl(it.preco), 'right')}${td(it.desconto ? `${fmtQtd(it.desconto)}%` : '-', 'right')}${td(it.total === null ? '-' : brl(it.total), 'right')}</tr>`).join('')}
+<tr><td colspan="7" style="text-align:right;padding:8px 6px;font-weight:bold">Total do pedido</td><td style="text-align:right;padding:8px 6px;font-weight:bold">${esc(totalTexto)}</td></tr></table>`
+  return `<div style="font-family:Arial,Helvetica,sans-serif;color:#222;max-width:820px">
+<p style="margin:0 0 4px;font-size:13px;color:#777">Portal do Representante · Fuzza Trade</p>
+<h1 style="margin:0 0 6px;font-size:22px;color:#13162a">Cópia do pedido Nº ${esc(numero)}</h1>
+<p style="margin:0 0 4px;color:#555">Olá, ${esc(rep.nome.split(' ')[0])}. Recebemos o seu pedido, enviado em ${esc(quando)}, e ele já está com a equipe comercial da Fuzza.</p>
+${titulo('Cliente a faturar')}${tabela(secCli)}
+${titulo('Produtos')}${tabItens}
+${titulo('Pagamento e entrega')}${tabela(secCond)}
+${condicoes.observacoes ? `${titulo('Observações do pedido')}<p style="white-space:pre-wrap;font-size:14px">${esc(condicoes.observacoes)}</p>` : ''}
+<p style="margin-top:24px;font-size:12px;color:#888">Este e-mail é automático. Para falar sobre o pedido, procure a equipe comercial da Fuzza informando o número acima.</p></div>`
 }
 
 export const config = { path: '/api/rep/pedido' }

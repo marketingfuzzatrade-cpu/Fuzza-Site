@@ -24,12 +24,13 @@
 <h1>Pedido enviado.</h1>
 <p id="num-box" hidden>Número do pedido:<br><span class="numero" id="num"></span></p>
 <p>O pedido completo, com os seus dados de representante, foi enviado à equipe comercial da Fuzza. Guarde o número para acompanhar com a nossa equipe.</p>
+<p id="copia" hidden>Uma cópia do pedido foi enviada para o seu e-mail.</p>
 <div class="acoes">
 <a class="btn-primary" href="/pedido-representante.html"><span>Fazer outro pedido</span><span class="dot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></a>
 <a class="btn-ghost" href="/">Voltar ao site</a>
 </div>
 </div>
 </div>
-<script>(function(){var m=location.search.match(/[?&]n=([0-9A-F-]{6,20})/);if(m){document.getElementById('num').textContent=m[1];document.getElementById('num-box').hidden=false;}})();</script>
+<script>(function(){var m=location.search.match(/[?&]n=([0-9A-F-]{6,20})/);if(m){document.getElementById('num').textContent=m[1];document.getElementById('num-box').hidden=false;}if(/[?&]c=1(&|$)/.test(location.search))document.getElementById('copia').hidden=false;})();</script>
 </body>
 </html>

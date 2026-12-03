@@ -256,6 +256,41 @@ export async function enviarFormulario(req, context, nome, campos) {
   }
 }
 
+// ---------- cópia por e-mail para o representante (SMTP da hospedagem) ----------
+// Usa a caixa pedidos@fuzzatrade.com.br. Variáveis: SMTP_HOST, SMTP_PORTA (465), SMTP_USUARIO, SMTP_SENHA.
+// Sem essas variáveis, a cópia simplesmente não é enviada (o aviso para a Fuzza não depende dela).
+let transporteSmtp = null
+export const smtpConfigurado = () => Boolean(process.env.SMTP_HOST && process.env.SMTP_USUARIO && process.env.SMTP_SENHA)
+
+export async function enviarSmtp({ para, assunto, html, texto }) {
+  if (!smtpConfigurado()) return { ok: false, motivo: 'SMTP não configurado.' }
+  const usuario = process.env.SMTP_USUARIO
+  try {
+    if (!transporteSmtp) {
+      const { default: nodemailer } = await import('nodemailer')
+      const porta = Number(process.env.SMTP_PORTA || 465)
+      transporteSmtp = nodemailer.createTransport({
+        host: process.env.SMTP_HOST,
+        port: porta,
+        secure: porta === 465,
+        auth: { user: usuario, pass: process.env.SMTP_SENHA },
+        connectionTimeout: 8_000,
+        greetingTimeout: 8_000,
+        socketTimeout: 12_000
+      })
+    }
+    await transporteSmtp.sendMail({
+      from: { name: 'Fuzza Trade | Portal do Representante', address: usuario },
+      to: para,
+      subject: assunto, html, text: texto
+    })
+    return { ok: true }
+  } catch (e) {
+    transporteSmtp = null
+    return { ok: false, motivo: `SMTP falhou: ${e.code || ''} ${e.message}`.slice(0, 300) }
+  }
+}
+
 // Dados públicos do representante (sem senha e campos internos).
 export function repPublico(rep) {
   const { senhaHash, versaoSessao, ...resto } = rep
