@@ -228,6 +228,12 @@ export async function zerarLimite(chave) {
 // submissão para um formulário do Netlify (declarado em formularios-portal.html) e o Netlify
 // manda o e-mail para quem estiver configurado em Forms > notificações. Sem caixa de e-mail nem senha.
 // Fora da produção (prévias), usa o formulário "<nome>-teste", para testes não chegarem ao destino real.
+// Junta "rótulo: valor" em linhas. O tab no fim impede o Outlook de juntar as linhas
+// ("removemos as quebras de linha extras").
+export function emLinhas(pares) {
+  return pares.map(([a, b]) => `${a}: ${b}\t`).join('\n')
+}
+
 export function nomeFormulario(nome, context) {
   const ctx = context?.deploy?.context
   return ctx && ctx !== 'production' ? `${nome}-teste` : nome

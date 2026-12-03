@@ -2,7 +2,7 @@
 // e manda tudo para a Fuzza pelo formulário "pedido-representante" do Netlify Forms (e-mail configurado no Netlify).
 import {
   lerJsonSeguro, erro, json, txt, txtLongo, digitos, cnpjValido, emailValido, lerEndereco, lojas,
-  repDaSessao, excedeuLimite, enviarFormulario, fmtCpf, fmtCnpj, fmtTel, fmtEndereco, fmtData, fmtCep
+  repDaSessao, excedeuLimite, enviarFormulario, emLinhas, fmtCpf, fmtCnpj, fmtTel, fmtEndereco, fmtData, fmtCep
 } from '../lib/comum.mjs'
 import { randomBytes } from 'node:crypto'
 
@@ -134,18 +134,18 @@ export default async (req, context) => {
     ['Nº do pedido de compra do cliente', condicoes.ordemCompra || '-']
   ]
 
-  const linhaItens = itens.map((it, i) => `${i + 1}. ${it.codigo ? `[${it.codigo}] ` : ''}${it.descricao}${it.acabamento ? ` (${it.acabamento})` : ''} | ${fmtQtd(it.quantidade)} ${it.unidade} | ${it.preco === null ? 'preço a definir' : brl(it.preco)}${it.desconto ? ` | desc. ${fmtQtd(it.desconto)}%` : ''}${it.total === null ? '' : ` | total ${brl(it.total)}`}`).join('\n')
+  const linhaItens = itens.map((it, i) => `${i + 1}. ${it.codigo ? `[${it.codigo}] ` : ''}${it.descricao}${it.acabamento ? ` (${it.acabamento})` : ''} | ${fmtQtd(it.quantidade)} ${it.unidade} | ${it.preco === null ? 'preço a definir' : brl(it.preco)}${it.desconto ? ` | desc. ${fmtQtd(it.desconto)}%` : ''}${it.total === null ? '' : ` | total ${brl(it.total)}`}\t`).join('\n')
 
   const envio = await enviarFormulario(req, context, 'pedido-representante', {
     subject: `Pedido ${numero} | ${cliente.razaoSocial} | Rep. ${rep.nome}`,
     numero,
     enviado_em: quando,
     email: rep.email,
-    cliente: secCli.map(([a, b]) => `${a}: ${b}`).join('\n'),
-    produtos: `${linhaItens}\nTOTAL: ${totalTexto}`,
-    pagamento_entrega: secCond.map(([a, b]) => `${a}: ${b}`).join('\n'),
+    cliente: emLinhas(secCli),
+    produtos: `${linhaItens}\nTOTAL: ${totalTexto}\t`,
+    pagamento_entrega: emLinhas(secCond),
     observacoes: condicoes.observacoes || '-',
-    representante: secRep.map(([a, b]) => `${a}: ${b}`).join('\n')
+    representante: emLinhas(secRep)
   })
   if (!envio.ok) {
     console.error('[rep-pedido] aviso não enviado:', envio.motivo)

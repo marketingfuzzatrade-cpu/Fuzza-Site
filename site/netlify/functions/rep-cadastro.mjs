@@ -2,7 +2,7 @@
 import {
   lerJsonSeguro, erro, json, txt, digitos, cpfValido, cnpjValido, emailValido, UFS, lerEndereco,
   gerarHash, senhaForte, iguaisSeguro, lojas, criarCookieSessao, excedeuLimite, repPublico,
-  enviarFormulario, fmtCpf, fmtCnpj, fmtTel, fmtEndereco, fmtData
+  enviarFormulario, emLinhas, fmtCpf, fmtCnpj, fmtTel, fmtEndereco, fmtData
 } from '../lib/comum.mjs'
 
 export default async (req, context) => {
@@ -86,7 +86,7 @@ export default async (req, context) => {
   const aviso = await enviarFormulario(req, context, 'cadastro-representante', {
     subject: `Novo representante cadastrado: ${rep.nome} (${rep.nomeFantasia})`,
     email: rep.email,
-    representante: linhas.map(([k, v]) => `${k}: ${v}`).join('\n')
+    representante: emLinhas(linhas)
   })
   if (!aviso.ok) console.error('[rep-cadastro] aviso não enviado:', aviso.motivo)
 
