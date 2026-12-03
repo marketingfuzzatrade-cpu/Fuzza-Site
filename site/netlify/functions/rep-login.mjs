@@ -6,7 +6,6 @@ const MSG = 'E-mail ou senha incorretos.'
 export default async (req, context) => {
   const { dados: d, falha } = await lerJsonSeguro(req)
   if (falha) return falha
-  if (!process.env.SESSAO_SEGREDO) return erro(503, 'Portal em configuração. Tente mais tarde.')
 
   const email = txt(d.email, 160).toLowerCase()
   const senha = typeof d.senha === 'string' ? d.senha.slice(0, 128) : ''
@@ -23,7 +22,7 @@ export default async (req, context) => {
   if (rep.status === 'bloqueado') return erro(403, 'Seu acesso está suspenso. Fale com a Fuzza.')
 
   await zerarLimite(`login:${email}`)
-  return json(200, { ok: true, rep: repPublico(rep) }, { 'Set-Cookie': criarCookieSessao(email, rep.versaoSessao) })
+  return json(200, { ok: true, rep: repPublico(rep) }, { 'Set-Cookie': await criarCookieSessao(email, rep.versaoSessao) })
 }
 
 export const config = { path: '/api/rep/login' }

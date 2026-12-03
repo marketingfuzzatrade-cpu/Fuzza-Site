@@ -11,7 +11,6 @@ export default async (req, context) => {
 
   const convite = process.env.REP_CODIGO_CONVITE
   if (!convite) return erro(503, 'O cadastro de representantes ainda não foi liberado. Fale com a Fuzza.')
-  if (!process.env.SESSAO_SEGREDO) return erro(503, 'Portal em configuração. Tente mais tarde.')
 
   if (await excedeuLimite(`cadastro:${context?.ip || 'x'}`, 10, 60)) {
     return erro(429, 'Muitas tentativas. Aguarde alguns minutos e tente de novo.')
@@ -92,7 +91,7 @@ export default async (req, context) => {
     html: `<p>Novo cadastro no Portal do Representante da Fuzza Trade.</p><table cellpadding="6" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px">${linhas.map(([k, v]) => `<tr><td style="color:#555;border-bottom:1px solid #eee"><b>${esc(k)}</b></td><td style="border-bottom:1px solid #eee">${esc(v)}</td></tr>`).join('')}</table>`
   }).catch(() => {})
 
-  return json(201, { ok: true, rep: repPublico(registro) }, { 'Set-Cookie': criarCookieSessao(rep.email, 1) })
+  return json(201, { ok: true, rep: repPublico(registro) }, { 'Set-Cookie': await criarCookieSessao(rep.email, 1) })
 }
 
 export const config = { path: '/api/rep/cadastro' }

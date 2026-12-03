@@ -18,14 +18,18 @@ Cada pedido vai por e-mail para a Fuzza (padrão: adimari.nadai@fuzzatrade.com.b
 - Limite de tentativas no login, cadastro, pedidos e redefinição de senha.
 - E-mail enviado pelo Resend (https://resend.com).
 
+## DNS (Cloudflare) para o Resend
+TXT `resend._domainkey` (chave DKIM mostrada no Resend), CNAME `send` → `send.forge.rmta.net` e CNAME `rsend` → `rsend-sae1.forge.rmta.net`, todos com proxy desligado (DNS only).
+
 ## Configuração no Netlify (Site configuration > Environment variables)
 | Variável | O que colocar |
 |---|---|
-| `SESSAO_SEGREDO` | Texto aleatório com 32+ caracteres (ex.: gerado em https://www.uuidgenerator.net/ juntando 2 UUIDs). Não compartilhe. |
 | `REP_CODIGO_CONVITE` | O código que a Fuzza passa aos representantes para criarem o cadastro. |
 | `RESEND_API_KEY` | Chave da conta Resend. |
 | `EMAIL_REMETENTE` | Ex.: `Portal do Representante <pedidos@fuzzatrade.com.br>` (domínio verificado no Resend). |
 | `EMAIL_PEDIDOS` | Opcional. Para onde vão os pedidos. Sem ela, vai para adimari.nadai@fuzzatrade.com.br. Aceita vários, separados por vírgula. |
+
+O segredo que assina a sessão é gerado sozinho na primeira vez e fica guardado no Netlify Blobs (opcionalmente dá para definir `SESSAO_SEGREDO` com 32+ caracteres).
 
 Depois de salvar as variáveis, faça um novo deploy.
 

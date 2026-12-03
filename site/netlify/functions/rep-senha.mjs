@@ -8,7 +8,6 @@ const VALIDADE_MIN = 60
 export default async (req, context) => {
   const { dados: d, falha } = await lerJsonSeguro(req)
   if (falha) return falha
-  if (!process.env.SESSAO_SEGREDO) return erro(503, 'Portal em configuração. Tente mais tarde.')
 
   const reps = lojas.reps()
   const ctl = lojas.controle()
@@ -49,7 +48,7 @@ export default async (req, context) => {
     rep.senhaAlteradaEm = new Date().toISOString()
     await reps.setJSON(`rep/${reg.email}`, rep)
     await ctl.delete(chave)
-    return json(200, { ok: true }, { 'Set-Cookie': criarCookieSessao(reg.email, rep.versaoSessao) })
+    return json(200, { ok: true }, { 'Set-Cookie': await criarCookieSessao(reg.email, rep.versaoSessao) })
   }
 
   return erro(400, 'Ação inválida.')

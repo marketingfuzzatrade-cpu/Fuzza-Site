@@ -158,17 +158,27 @@ export const sha256 = (s) => createHash('sha256').update(String(s)).digest('hex'
 export const tokenAleatorio = (n = 32) => randomBytes(n).toString('base64url')
 
 // ---------- sessão (cookie assinado, HttpOnly) ----------
-function segredo() {
-  const s = process.env.SESSAO_SEGREDO
-  if (!s || s.length < 32) throw new Error('SESSAO_SEGREDO ausente ou curto (mínimo 32 caracteres).')
-  return s
+// Segredo que assina o cookie de sessão. Usa SESSAO_SEGREDO se existir; senão gera um
+// aleatório uma única vez e guarda no Netlify Blobs (nunca sai do servidor).
+let segredoCache = ''
+async function segredo() {
+  if (segredoCache) return segredoCache
+  const env = process.env.SESSAO_SEGREDO
+  if (env && env.length >= 32) return (segredoCache = env)
+  const st = lojas.controle()
+  let s = await st.get('segredo-sessao')
+  if (!s) {
+    await st.set('segredo-sessao', randomBytes(48).toString('base64url'), { onlyIfNew: true })
+    s = await st.get('segredo-sessao')
+  }
+  return (segredoCache = s)
 }
-const assinar = (dados) => createHmac('sha256', segredo()).update(dados).digest('base64url')
+const assinar = async (dados) => createHmac('sha256', await segredo()).update(dados).digest('base64url')
 
-export function criarCookieSessao(email, versao) {
+export async function criarCookieSessao(email, versao) {
   const exp = Date.now() + SESSAO_HORAS * 3600 * 1000
   const dados = Buffer.from(JSON.stringify({ e: email, v: versao, x: exp })).toString('base64url')
-  const token = `${dados}.${assinar(dados)}`
+  const token = `${dados}.${await assinar(dados)}`
   return `${COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSAO_HORAS * 3600}`
 }
 export const cookieSaida = () => `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`
@@ -188,7 +198,7 @@ export async function repDaSessao(req) {
   if (!token || !token.includes('.')) return null
   const [dados, ass] = token.split('.')
   let esperado
-  try { esperado = assinar(dados) } catch { return null }
+  try { esperado = await assinar(dados) } catch { return null }
   if (!ass || ass.length !== esperado.length || !timingSafeEqual(Buffer.from(ass), Buffer.from(esperado))) return null
   let s
   try { s = JSON.parse(Buffer.from(dados, 'base64url').toString()) } catch { return null }
