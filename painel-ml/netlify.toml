@@ -1,0 +1,9 @@
+# Painel de vendas do Mercado Livre (site separado no Netlify).
+# No Netlify: "Add new site" > mesmo repositório > Base directory = painel-ml
+[build]
+  publish = "public"
+  command = ""
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
