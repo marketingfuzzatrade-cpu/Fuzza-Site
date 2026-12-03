@@ -18,16 +18,21 @@ Cada pedido vai por e-mail para a Fuzza (padrão: adimari.nadai@fuzzatrade.com.b
 - Limite de tentativas no login, cadastro, pedidos e redefinição de senha.
 - E-mail enviado pelo Resend (https://resend.com).
 
-## DNS (Cloudflare) para o Resend
-TXT `resend._domainkey` (chave DKIM mostrada no Resend), CNAME `send` → `send.forge.rmta.net` e CNAME `rsend` → `rsend-sae1.forge.rmta.net`, todos com proxy desligado (DNS only).
+## Envio de e-mail
+O portal envia pela caixa de e-mail da própria Fuzza (servidor mail.fuzzatrade.com.br, já autorizado no SPF do domínio).
+Alternativa: Resend (precisa de 3 registros no DNS do Cloudflare de quem administra o domínio).
 
-## Configuração no Netlify (Site configuration > Environment variables)
+## Configuração no Netlify (Project configuration > Environment variables)
 | Variável | O que colocar |
 |---|---|
-| `REP_CODIGO_CONVITE` | O código que a Fuzza passa aos representantes para criarem o cadastro. |
-| `RESEND_API_KEY` | Chave da conta Resend. |
-| `EMAIL_REMETENTE` | Ex.: `Portal do Representante <pedidos@fuzzatrade.com.br>` (domínio verificado no Resend). |
-| `EMAIL_PEDIDOS` | Opcional. Para onde vão os pedidos. Sem ela, vai para adimari.nadai@fuzzatrade.com.br. Aceita vários, separados por vírgula. |
+| `REP_CODIGO_CONVITE` | O código que a Fuzza passa aos representantes para criarem o cadastro. Marcar como secreta. |
+| `SMTP_HOST` | `mail.fuzzatrade.com.br` |
+| `SMTP_PORTA` | `465` (SSL). Use `587` se o provedor pedir STARTTLS. |
+| `SMTP_USUARIO` | O endereço da caixa que envia (ex.: pedidos@fuzzatrade.com.br). |
+| `SMTP_SENHA` | A senha dessa caixa. Marcar como secreta. |
+| `EMAIL_PEDIDOS` | Para onde vão os pedidos. Padrão: adimari.nadai@fuzzatrade.com.br. Vários separados por vírgula. Dica: nas prévias (Deploy Previews) use um e-mail de teste. |
+| `EMAIL_NOME_REMETENTE` | Opcional. Nome que aparece no remetente. |
+| `RESEND_API_KEY`, `EMAIL_REMETENTE` | Só se trocar para o Resend (sem `SMTP_HOST`). |
 
 O segredo que assina a sessão é gerado sozinho na primeira vez e fica guardado no Netlify Blobs (opcionalmente dá para definir `SESSAO_SEGREDO` com 32+ caracteres).
 
