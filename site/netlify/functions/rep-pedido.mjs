@@ -165,7 +165,7 @@ ${titulo('Representante')}${tabela(secRep)}
   ].filter(Boolean).join('\n\n')
 
   const envio = await enviarEmail({
-    para: destinoPedidos(),
+    para: destinoPedidos(context),
     assunto: `Pedido ${numero} | ${cliente.razaoSocial} | Rep. ${rep.nome}`,
     html, texto, responderPara: rep.email
   })

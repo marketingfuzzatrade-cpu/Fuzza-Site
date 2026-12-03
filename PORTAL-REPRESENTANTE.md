@@ -30,7 +30,8 @@ Alternativa: Resend (precisa de 3 registros no DNS do Cloudflare de quem adminis
 | `SMTP_PORTA` | `465` (SSL). Use `587` se o provedor pedir STARTTLS. |
 | `SMTP_USUARIO` | O endereço da caixa que envia (ex.: pedidos@fuzzatrade.com.br). |
 | `SMTP_SENHA` | A senha dessa caixa. Marcar como secreta. |
-| `EMAIL_PEDIDOS` | Para onde vão os pedidos. Padrão: adimari.nadai@fuzzatrade.com.br. Vários separados por vírgula. Dica: nas prévias (Deploy Previews) use um e-mail de teste. |
+| `EMAIL_PEDIDOS` | Para onde vão os pedidos. Padrão: adimari.nadai@fuzzatrade.com.br. Vários separados por vírgula. |
+| `EMAIL_PEDIDOS_TESTE` | Opcional. Nas prévias (Deploy Previews), os pedidos vão para este e-mail em vez do real. |
 | `EMAIL_NOME_REMETENTE` | Opcional. Nome que aparece no remetente. |
 | `RESEND_API_KEY`, `EMAIL_REMETENTE` | Só se trocar para o Resend (sem `SMTP_HOST`). |
 

@@ -282,7 +282,14 @@ export async function enviarEmail(msg) {
   }
 }
 
-export const destinoPedidos = () => (process.env.EMAIL_PEDIDOS || DESTINO_PADRAO).split(',').map((s) => s.trim()).filter(Boolean)
+// Em prévias (Deploy Preview / branch deploy), se EMAIL_PEDIDOS_TESTE existir, os e-mails vão para ele,
+// para testes não chegarem ao destinatário real.
+export function destinoPedidos(context) {
+  const ctx = context?.deploy?.context
+  const teste = process.env.EMAIL_PEDIDOS_TESTE
+  const lista = ctx && ctx !== 'production' && teste ? teste : (process.env.EMAIL_PEDIDOS || DESTINO_PADRAO)
+  return lista.split(',').map((s) => s.trim()).filter(Boolean)
+}
 
 // Dados públicos do representante (sem senha e campos internos).
 export function repPublico(rep) {

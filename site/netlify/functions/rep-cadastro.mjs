@@ -84,7 +84,7 @@ export default async (req, context) => {
     ['Estados', rep.regiao.ufs.join(', ')], ['Região de atuação', rep.regiao.descricao]
   ]
   await enviarEmail({
-    para: destinoPedidos(),
+    para: destinoPedidos(context),
     assunto: `Novo representante cadastrado: ${rep.nome} (${rep.nomeFantasia})`,
     responderPara: rep.email,
     texto: `Novo cadastro no Portal do Representante\n\n${linhas.map(([k, v]) => `${k}: ${v}`).join('\n')}`,
