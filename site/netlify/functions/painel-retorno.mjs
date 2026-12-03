@@ -1,6 +1,6 @@
 // Volta do Mercado Livre depois que o vendedor autoriza o aplicativo.
 // Troca o "code" pelos tokens e guarda no Netlify Blobs (nunca no código).
-import { loja, pagina, trocarCodigo, salvarTokens, ml, redirectUri } from '../lib/ml.mjs'
+import { loja, pagina, trocarCodigo, salvarTokens, ml, redirectUri } from '../lib/painel-ml.mjs'
 
 export default async (req) => {
   const u = new URL(req.url)
@@ -28,4 +28,4 @@ export default async (req) => {
   }
 }
 
-export const config = { path: '/api/retorno' }
+export const config = { path: '/api/painel/retorno' }

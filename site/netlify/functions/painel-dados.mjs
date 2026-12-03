@@ -1,5 +1,5 @@
 // Entrega os números do painel para a TV.
-// GET /api/dados  (cabeçalho Authorization: Bearer PAINEL_CHAVE, ou ?k=PAINEL_CHAVE)
+// GET /api/painel/dados  (cabeçalho Authorization: Bearer PAINEL_CHAVE, ou ?k=PAINEL_CHAVE)
 //
 // Para não estourar o limite de requisições do Mercado Livre, o resultado fica guardado
 // por 60 s: várias TVs/abas abertas fazem no máximo uma consulta por minuto ao ML.
@@ -8,7 +8,7 @@
 import {
   loja, json, chaveConfere, chaveDoPedido, tokenValido, ml, emLotes,
   pedidosPagos, resumoPedidos, diaBR, somaDias, inicioDoDia, fimDoDia, horaBR
-} from '../lib/ml.mjs'
+} from '../lib/painel-ml.mjs'
 
 const CACHE_MS = 60_000
 const DIAS_POR_EXECUCAO = 3
@@ -173,4 +173,4 @@ export default async (req) => {
   }
 }
 
-export const config = { path: '/api/dados' }
+export const config = { path: '/api/painel/dados' }
