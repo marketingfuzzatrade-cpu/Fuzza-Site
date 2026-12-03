@@ -1,0 +1,126 @@
+/* Portal do Representante | mesma linguagem visual do site (preto, azul #3354a1, amarelo #fbbf26, vidro) */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#000;color:#EFEFEF;font-family:'Acumin Pro','Hanken Grotesk',system-ui,sans-serif;line-height:1.6}
+a{color:#fbbf26}
+[hidden]{display:none!important}
+.bg{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(60% 40% at 50% 0%,rgba(51,84,161,0.35),rgba(51,84,161,0) 70%),radial-gradient(40% 30% at 100% 100%,rgba(251,191,38,0.08),rgba(251,191,38,0) 70%)}
+.w{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:40px 20px 90px}
+.w.wide{max-width:980px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap}
+.top img{height:40px;width:auto;display:block}
+.top-r{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.back,.linkbtn{color:#c4c9da;text-decoration:none;font-size:15px;min-height:44px;display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:0;cursor:pointer;font-family:inherit}
+@media (hover:hover) and (pointer:fine){.back:hover,.linkbtn:hover{color:#fbbf26}}
+.who{font-size:14px;color:#a9afc2}
+.who b{color:#EFEFEF;font-weight:600}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;margin:36px 0 0;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;color:#fbbf26}
+h1{margin:10px 0 10px;font-weight:400;font-size:clamp(30px,5.5vw,48px);letter-spacing:-0.02em;line-height:1.1;background:linear-gradient(90deg,#c9d4ff 0%,#EFEFEF 45%,#fbbf26 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin:0 0 28px;color:#c4c9da;font-size:17px;font-weight:300;max-width:640px}
+.glass{position:relative;border-radius:22px;border:1px solid rgba(255,255,255,0.09);background:linear-gradient(180deg,rgba(255,255,255,0.07) 0%,rgba(255,255,255,0.015) 38%,rgba(255,255,255,0) 100%),radial-gradient(110% 80% at 0% 0%,rgba(51,84,161,0.26),rgba(51,84,161,0) 60%),rgba(14,15,22,0.7);box-shadow:inset 0 1px 0 rgba(255,255,255,0.12),0 30px 70px -36px rgba(0,0,0,0.9);padding:32px}
+.glass+.glass{margin-top:20px}
+.sec-t{display:flex;align-items:center;gap:12px;margin:0 0 6px;font-size:21px;font-weight:500;letter-spacing:-0.01em;color:#EFEFEF}
+.sec-t .n{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:rgba(251,191,38,0.14);color:#fbbf26;font-size:14px;font-weight:700;flex:none}
+.sec-d{margin:0 0 22px;color:#a9afc2;font-size:14px}
+.sub-t{margin:26px 0 14px;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;color:#fbbf26;font-weight:500}
+
+/* abas */
+.tabs{display:flex;gap:2px;padding:4px;border-radius:12px;border:1px solid rgba(255,255,255,0.16);background:rgba(10,10,14,0.5);margin:0 0 26px}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;color:#aab0c4;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;transition:background-color 150ms ease,color 150ms ease}
+.tabs button[aria-selected="true"]{background:#fbbf26;color:#13162a}
+@media (hover:hover) and (pointer:fine){.tabs button[aria-selected="false"]:hover{color:#EFEFEF}}
+
+/* campos */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:0 16px}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c6{grid-column:span 6}.c4{grid-column:span 4}.c3{grid-column:span 3}.c2{grid-column:span 2}
+@media (max-width:720px){.c8,.c6,.c4{grid-column:span 12}.c3{grid-column:span 6}.c2{grid-column:span 6}}
+.field{margin-bottom:20px;min-width:0}
+.field label,.field .lbl{display:block;font-size:14px;margin-bottom:8px;color:#EFEFEF}
+.req{color:#fbbf26}
+.hint{margin:8px 0 0;font-size:13px;color:#a9afc2}
+.field input[type=text],.field input[type=email],.field input[type=tel],.field input[type=password],.field input[type=date],.field input[type=number],.field textarea,.field select{width:100%;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:rgba(10,10,14,0.55);color:#EFEFEF;font-size:16px;font-family:inherit}
+.field textarea{min-height:120px;padding:14px 16px;resize:vertical;line-height:1.5}
+.field input::placeholder,.field textarea::placeholder{color:#8c92a6}
+.field input[type=date]{color-scheme:dark}
+.field select{appearance:none;-webkit-appearance:none;padding-right:42px;background:rgba(10,10,14,0.55) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%23fbbf26" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>') no-repeat right 14px center;background-size:16px}
+.field select option{background:#13162a;color:#EFEFEF}
+.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid #fbbf26;outline-offset:2px}
+.field.bad input,.field.bad select,.field.bad textarea{border-color:#ff9b9b}
+.ferr{margin:8px 0 0;font-size:13px;color:#ff9b9b}
+.ferr:empty{display:none}
+.pw{position:relative}
+.pw input{padding-right:52px!important}
+.pw button{position:absolute;right:4px;top:4px;width:40px;height:40px;border:0;border-radius:9px;background:transparent;color:#a9afc2;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.pw button:focus-visible{outline:2px solid #fbbf26}
+
+/* caixas de seleção */
+.check,.field label.check{display:flex;margin-bottom:0;align-items:flex-start;gap:12px;font-size:15px;color:#e6e8f0;cursor:pointer;min-height:44px;padding:10px 0}
+.check input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;margin:1px 0 0;border-radius:6px;border:1.5px solid rgba(255,255,255,0.35);background:rgba(10,10,14,0.55);cursor:pointer;display:inline-grid;place-content:center}
+.check input::after{content:"";width:11px;height:6px;border-left:2.4px solid #13162a;border-bottom:2.4px solid #13162a;transform:rotate(-45deg) translate(1px,-1px);opacity:0}
+.check input:checked{background:#fbbf26;border-color:#fbbf26}
+.check input:checked::after{opacity:1}
+.check input:focus-visible{outline:2px solid #fbbf26;outline-offset:2px}
+.ufs{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px}
+.ufs label{position:relative;display:flex}
+.ufs input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.ufs span{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:40px;border-radius:9px;border:1px solid rgba(255,255,255,0.16);background:rgba(10,10,14,0.5);font-size:13px;font-weight:700;color:#aab0c4;transition:background-color 150ms ease,color 150ms ease,border-color 150ms ease}
+.ufs input:checked+span{background:#fbbf26;border-color:#fbbf26;color:#13162a}
+.ufs input:focus-visible+span{outline:2px solid #fbbf26;outline-offset:2px}
+.ufs-acoes{display:flex;gap:14px;margin-top:8px}
+.ufs-acoes button{background:none;border:0;padding:0;color:#fbbf26;font-size:13px;cursor:pointer;font-family:inherit;min-height:32px}
+
+/* botões */
+.btn-primary{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 6px 0 22px;border-radius:12px;background:#EFEFEF;color:#0a0a0a;font-weight:600;font-size:15px;border:0;cursor:pointer;font-family:inherit;text-decoration:none;box-shadow:0 0 0 1px rgba(255,255,255,0.5),0 10px 30px -8px rgba(251,191,38,0.5);transition:scale 160ms ease,background .25s ease}
+.btn-primary:active{scale:0.97}
+.btn-primary:focus-visible{outline:2px solid #fbbf26;outline-offset:3px}
+.btn-primary .dot{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9px;background:#fbbf26;color:#0a0a0a}
+.btn-primary.is-sending{pointer-events:none;opacity:.7}
+.btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(10,10,14,0.4);color:#EFEFEF;font-weight:600;font-size:15px;cursor:pointer;font-family:inherit;text-decoration:none;transition:border-color .2s ease,color .2s ease,scale 160ms ease}
+.btn-ghost:active{scale:0.97}
+.btn-ghost:focus-visible{outline:2px solid #fbbf26;outline-offset:3px}
+@media (hover:hover) and (pointer:fine){.btn-ghost:hover{border-color:#fbbf26;color:#fbbf26}}
+.acoes{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:8px}
+.center{display:flex;justify-content:center;margin-top:8px}
+
+/* avisos */
+.notice{margin:0 0 24px;padding:14px 18px;border-radius:14px;border:1px solid rgba(251,191,38,0.35);background:rgba(251,191,38,0.07);font-size:15px;color:#e6e8f0}
+.notice strong{color:#fbbf26;font-weight:600}
+.alert{margin:0 0 20px;padding:14px 18px;border-radius:14px;border:1px solid rgba(255,155,155,0.45);background:rgba(255,120,120,0.08);font-size:15px;color:#ffd0d0}
+.alert.ok{border-color:rgba(120,220,160,0.45);background:rgba(120,220,160,0.08);color:#cdf3dc}
+.alert:empty{display:none}
+.foot{margin:22px 0 0;text-align:center;font-size:13px;color:#a9afc2}
+
+/* resumo do representante */
+.perfil{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 24px;margin:0;font-size:14px}
+.perfil dt{color:#a9afc2;font-size:12px;letter-spacing:0.06em;text-transform:uppercase}
+.perfil dd{margin:2px 0 0;color:#EFEFEF;overflow-wrap:anywhere}
+details.dados summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+details.dados summary::-webkit-details-marker{display:none}
+details.dados summary .chev{transition:transform 200ms ease;color:#fbbf26}
+details.dados[open] summary .chev{transform:rotate(180deg)}
+details.dados .perfil{margin-top:16px}
+
+/* itens do pedido */
+.item{position:relative;border-radius:16px;border:1px solid rgba(255,255,255,0.12);background:rgba(10,10,14,0.45);padding:18px 18px 0;margin-bottom:14px}
+.item-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.item-h b{font-size:13px;letter-spacing:0.1em;text-transform:uppercase;color:#fbbf26;font-weight:600}
+.item-rm{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,0.14);background:transparent;color:#c4c9da;font-size:13px;cursor:pointer;font-family:inherit}
+@media (hover:hover) and (pointer:fine){.item-rm:hover{border-color:#ff9b9b;color:#ff9b9b}}
+.item-tot{display:flex;align-items:center;min-height:48px;padding:0 4px;font-size:16px;font-weight:600;color:#EFEFEF;font-variant-numeric:tabular-nums}
+.totais{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:6px;padding:16px 18px;border-radius:14px;background:rgba(51,84,161,0.18);border:1px solid rgba(120,150,230,0.25)}
+.totais .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.totais small{display:block;color:#a9afc2;font-size:13px}
+
+@keyframes fzrise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:480px){.glass{padding:22px 18px}.w{padding-top:28px}.item{padding:16px 14px 0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#frm .glass{margin-top:20px}
+/* página de confirmação */
+.card{padding:36px;border-radius:22px;border:1px solid rgba(255,255,255,0.1);background:radial-gradient(120% 90% at 0% 0%,rgba(51,84,161,0.35),rgba(51,84,161,0) 60%),rgba(14,15,22,0.7);margin-top:28px;animation:fzcard .35s cubic-bezier(.23,1,.32,1) both}
+.card h1{margin:24px 0 12px}
+.card p{color:#c4c9da;font-size:17px}
+.ok-badge{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:#fbbf26;box-shadow:0 0 40px -6px rgba(251,191,38,.7);animation:fzpop .42s cubic-bezier(.34,1.56,.64,1) .12s both}
+.numero{display:inline-flex;align-items:center;gap:10px;margin:6px 0 4px;padding:10px 16px;border-radius:12px;border:1px solid rgba(251,191,38,0.4);background:rgba(251,191,38,0.08);font-size:18px;font-weight:600;letter-spacing:0.04em;color:#fbbf26;font-variant-numeric:tabular-nums}
+.card .acoes{justify-content:flex-start;margin-top:24px}
+@keyframes fzcard{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes fzpop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}

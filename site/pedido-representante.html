@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novo pedido | Portal do Representante | Fuzza Trade</title>
+<meta name="description" content="Formulário de pedido do Portal do Representante da Fuzza Trade.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/favicon-180.png">
+<meta name="theme-color" content="#13162a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/portal.css?v=1">
+<style>.carregando main{visibility:hidden}</style>
+</head>
+<body class="carregando">
+<div class="bg" aria-hidden="true"></div>
+<div class="w wide">
+<div class="top"><a href="/"><img src="assets/w_fuzza.png" alt="Fuzza Trade"></a>
+<div class="top-r"><span class="who" id="who"></span><button type="button" class="linkbtn" id="sair"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"></path></svg>Sair</button></div></div>
+
+<main>
+<p class="eyebrow">Portal do Representante</p>
+<h1>Novo pedido</h1>
+<p class="lead">Preencha os dados da loja que será faturada, os produtos e as condições combinadas. Ao enviar, o pedido completo chega à equipe comercial da Fuzza junto com os seus dados.</p>
+
+<details class="glass dados" id="dados-rep">
+<summary><span class="sec-t" style="margin:0"><span class="n"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"></path></svg></span>Seus dados de representante</span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></summary>
+<dl class="perfil" id="perfil"></dl>
+<p class="hint" style="margin-top:16px">Esses dados vão junto com o pedido. Se algo mudou, avise a equipe comercial da Fuzza.</p>
+</details>
+
+<form id="frm" novalidate>
+<p class="alert" id="msg" role="alert" style="margin-top:20px"></p>
+
+<!-- 1. CLIENTE -->
+<section class="glass" aria-labelledby="s1">
+<h2 class="sec-t" id="s1"><span class="n">1</span>Cliente a faturar</h2>
+<p class="sec-d">Dados da loja de material de construção que vai receber a nota fiscal.</p>
+<div class="grid">
+<div class="field c8"><label for="cli-razao">Razão social <span class="req">*</span></label><input id="cli-razao" data-k="cli_razaoSocial" type="text" maxlength="160" required></div>
+<div class="field c4"><label for="cli-cnpj">CNPJ <span class="req">*</span></label><input id="cli-cnpj" data-k="cli_cnpj" data-mask="cnpj" type="text" inputmode="numeric" placeholder="00.000.000/0000-00" required></div>
+<div class="field c6"><label for="cli-fantasia">Nome fantasia</label><input id="cli-fantasia" data-k="cli_nomeFantasia" type="text" maxlength="120"></div>
+<div class="field c6"><label for="cli-ie">Inscrição estadual <span class="req">*</span></label><input id="cli-ie" data-k="cli_ie" type="text" maxlength="20" inputmode="numeric" required>
+<label class="check" style="padding:6px 0 0;min-height:36px"><input type="checkbox" id="cli-isento"><span>Isento de IE</span></label></div>
+</div>
+<p class="sub-t">Contato na loja</p>
+<div class="grid">
+<div class="field c6"><label for="cli-comprador">Comprador / responsável <span class="req">*</span></label><input id="cli-comprador" data-k="cli_comprador" type="text" maxlength="120" required></div>
+<div class="field c6"><label for="cli-tel">Telefone / WhatsApp <span class="req">*</span></label><input id="cli-tel" data-k="cli_telefone" data-mask="tel" type="tel" placeholder="(00) 00000-0000" required></div>
+<div class="field c6"><label for="cli-email">E-mail <span class="req">*</span></label><input id="cli-email" data-k="cli_email" type="email" inputmode="email" maxlength="160" required></div>
+<div class="field c6"><label for="cli-nfe">E-mail para nota fiscal (NF-e)</label><input id="cli-nfe" data-k="cli_emailNfe" type="email" inputmode="email" maxlength="160" placeholder="Se for diferente do e-mail ao lado"></div>
+</div>
+<p class="sub-t">Endereço de faturamento</p>
+<div class="grid">
+<div class="field c4"><label for="fat-cep">CEP <span class="req">*</span></label><input id="fat-cep" data-k="fat_cep" data-mask="cep" type="text" inputmode="numeric" placeholder="00000-000" required></div>
+<div class="field c8"><label for="fat-rua">Rua / avenida <span class="req">*</span></label><input id="fat-rua" data-k="fat_rua" type="text" maxlength="160" required></div>
+<div class="field c3"><label for="fat-num">Número <span class="req">*</span></label><input id="fat-num" data-k="fat_numero" type="text" maxlength="20" required></div>
+<div class="field c3"><label for="fat-comp">Complemento</label><input id="fat-comp" data-k="fat_complemento" type="text" maxlength="80"></div>
+<div class="field c6"><label for="fat-bairro">Bairro <span class="req">*</span></label><input id="fat-bairro" data-k="fat_bairro" type="text" maxlength="80" required></div>
+<div class="field c8"><label for="fat-cidade">Cidade <span class="req">*</span></label><input id="fat-cidade" data-k="fat_cidade" type="text" maxlength="80" required></div>
+<div class="field c4"><label for="fat-uf">UF <span class="req">*</span></label><select id="fat-uf" data-k="fat_uf" class="uf" required></select></div>
+</div>
+<p class="sub-t">Entrega</p>
+<label class="check"><input type="checkbox" id="ent-igual" checked><span>Entregar no mesmo endereço do faturamento</span></label>
+<div class="grid" id="ent-box" hidden style="margin-top:12px">
+<div class="field c4"><label for="ent-cep">CEP <span class="req">*</span></label><input id="ent-cep" data-k="ent_cep" data-mask="cep" type="text" inputmode="numeric" placeholder="00000-000"></div>
+<div class="field c8"><label for="ent-rua">Rua / avenida <span class="req">*</span></label><input id="ent-rua" data-k="ent_rua" type="text" maxlength="160"></div>
+<div class="field c3"><label for="ent-num">Número <span class="req">*</span></label><input id="ent-num" data-k="ent_numero" type="text" maxlength="20"></div>
+<div class="field c3"><label for="ent-comp">Complemento</label><input id="ent-comp" data-k="ent_complemento" type="text" maxlength="80"></div>
+<div class="field c6"><label for="ent-bairro">Bairro <span class="req">*</span></label><input id="ent-bairro" data-k="ent_bairro" type="text" maxlength="80"></div>
+<div class="field c8"><label for="ent-cidade">Cidade <span class="req">*</span></label><input id="ent-cidade" data-k="ent_cidade" type="text" maxlength="80"></div>
+<div class="field c4"><label for="ent-uf">UF <span class="req">*</span></label><select id="ent-uf" data-k="ent_uf" class="uf"></select></div>
+</div>
+<div class="grid" style="margin-top:12px">
+<div class="field c6"><label for="cli-horario">Horário de recebimento</label><input id="cli-horario" data-k="cli_horarioRecebimento" type="text" maxlength="120" placeholder="Ex.: seg. a sex., 8h às 17h"></div>
+<div class="field c6"><label for="cli-obsent">Observações para a entrega</label><input id="cli-obsent" data-k="cli_obsEntrega" type="text" maxlength="300" placeholder="Ex.: rua estreita, só caminhão toco"></div>
+</div>
+</section>
+
+<!-- 2. PRODUTOS -->
+<section class="glass" aria-labelledby="s2">
+<h2 class="sec-t" id="s2"><span class="n">2</span>Produtos</h2>
+<p class="sec-d">Adicione quantos itens precisar. O preço é opcional: se deixar em branco, a Fuzza define na confirmação.</p>
+<div id="itens"></div>
+<p class="ferr" id="itens-err" data-k="itens" role="alert"></p>
+<div class="acoes" style="margin-top:4px">
+<button type="button" class="btn-ghost" id="add-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbbf26" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Adicionar produto</button>
+</div>
+<div class="totais" style="margin-top:18px"><div><small>Total estimado do pedido</small><span class="v" id="total">R$ 0,00</span></div><small id="total-obs"></small></div>
+</section>
+
+<!-- 3. PAGAMENTO E ENTREGA -->
+<section class="glass" aria-labelledby="s3">
+<h2 class="sec-t" id="s3"><span class="n">3</span>Pagamento e entrega</h2>
+<p class="sec-d">Condições combinadas com o cliente.</p>
+<div class="grid">
+<div class="field c6"><label for="cond-pag">Condição de pagamento <span class="req">*</span></label><select id="cond-pag" data-k="cond_condicaoPagamento" required>
+<option value="">Selecione</option><option>À vista</option><option>Antecipado</option><option>28 dias</option><option>28/42 dias</option><option>28/56 dias</option><option>30/60 dias</option><option>28/56/84 dias</option><option>30/60/90 dias</option><option>Outra</option></select></div>
+<div class="field c6"><label for="cond-forma">Forma de pagamento <span class="req">*</span></label><select id="cond-forma" data-k="cond_formaPagamento" required>
+<option value="">Selecione</option><option>Boleto</option><option>PIX</option><option>Transferência</option><option>Cartão</option><option>Outra</option></select></div>
+<div class="field c12" id="cond-outra-box" hidden><label for="cond-outra">Descreva a condição de pagamento <span class="req">*</span></label><input id="cond-outra" data-k="cond_condicaoOutra" type="text" maxlength="120"></div>
+<div class="field c6"><label for="cond-frete">Frete <span class="req">*</span></label><select id="cond-frete" data-k="cond_frete" required>
+<option value="">Selecione</option><option>CIF (frete por conta da Fuzza)</option><option>FOB (frete por conta do cliente)</option><option>A combinar</option></select></div>
+<div class="field c6"><label for="cond-transp">Transportadora</label><input id="cond-transp" data-k="cond_transportadora" type="text" maxlength="120" placeholder="Se o cliente indicar uma"></div>
+<div class="field c4"><label for="cond-prazo">Entrega desejada até</label><input id="cond-prazo" data-k="cond_prazoEntrega" type="date"></div>
+<div class="field c4"><label for="cond-oc">Nº do pedido de compra do cliente</label><input id="cond-oc" data-k="cond_ordemCompra" type="text" maxlength="40"></div>
+<div class="field c4"><label for="cond-tab">Tabela de preço</label><input id="cond-tab" data-k="cond_tabelaPreco" type="text" maxlength="60" placeholder="Ex.: Tabela 2026"></div>
+<div class="field c12"><label for="cond-obs">Observações do pedido</label><textarea id="cond-obs" data-k="cond_observacoes" maxlength="2000" placeholder="Tudo o que a Fuzza precisa saber: bonificação, prazo especial, cliente novo, etc."></textarea></div>
+</div>
+</section>
+
+<section class="glass">
+<div class="field" style="margin-bottom:12px"><label class="check"><input type="checkbox" id="confirma" data-k="confirmacao"><span>Conferi os dados com o cliente e confirmo o envio deste pedido. <span class="req">*</span></span></label></div>
+<div class="acoes">
+<button type="button" class="linkbtn" id="limpar">Limpar formulário</button>
+<button type="submit" class="btn-primary" id="btn"><span>Enviar pedido</span><span class="dot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></button>
+</div>
+<p class="hint" style="margin-top:14px">O rascunho fica salvo neste navegador até você enviar, caso precise sair no meio.</p>
+</section>
+</form>
+</main>
+</div>
+
+<template id="tpl-item">
+<div class="item">
+<div class="item-h"><b>Item <span class="idx"></span></b><button type="button" class="item-rm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>Remover</button></div>
+<div class="grid">
+<div class="field c3"><label>Código / referência</label><input data-f="codigo" type="text" maxlength="40"></div>
+<div class="field c6"><label>Produto <span class="req">*</span></label><input data-f="descricao" type="text" maxlength="200" placeholder="Ex.: Vaso sanitário Essenza com caixa acoplada"></div>
+<div class="field c3"><label>Cor / acabamento</label><input data-f="acabamento" type="text" maxlength="80"></div>
+<div class="field c2"><label>Quantidade <span class="req">*</span></label><input data-f="quantidade" type="text" inputmode="decimal" maxlength="12"></div>
+<div class="field c2"><label>Unidade</label><select data-f="unidade"><option>un</option><option>pç</option><option>cx</option><option>m²</option><option>m</option><option>kg</option><option>jogo</option><option>kit</option><option>pallet</option></select></div>
+<div class="field c3"><label>Preço unitário (R$)</label><input data-f="preco" type="text" inputmode="decimal" maxlength="14" placeholder="0,00"></div>
+<div class="field c2"><label>Desconto (%)</label><input data-f="desconto" type="text" inputmode="decimal" maxlength="6" placeholder="0"></div>
+<div class="field c3"><span class="lbl">Total do item</span><span class="item-tot">a definir</span></div>
+</div>
+</div>
+</template>
+
+<script src="assets/portal.js?v=1"></script>
+<script>
+(function(){
+  var P=window.Portal, frm=document.getElementById('frm'), msg=document.getElementById('msg'), lista=document.getElementById('itens'), tpl=document.getElementById('tpl-item');
+  var RASCUNHO='fz_pedido_rascunho';
+  function aviso(t){msg.textContent=t||'';}
+  function num(v){var s=String(v||'').trim().replace(/\s|R\$/g,'');if(!s)return NaN;return Number(s.indexOf(',')>-1?s.replace(/\./g,'').replace(',','.'):s);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+  // Sessão: sem login, volta para a tela de acesso.
+  P.api('/api/rep/sessao').then(function(r){
+    if(!r.ok){location.replace('/representantes.html');return;}
+    var rep=r.rep, e=rep.endereco||{};
+    document.getElementById('who').innerHTML='Olá, <b>'+esc(rep.nome.split(' ')[0])+'</b>';
+    var linhas=[['Nome',rep.nome],['Nome fantasia',rep.nomeFantasia],['CNPJ',P.fmt.cnpj(rep.cnpj)],['CPF',P.fmt.cpf(rep.cpf)],['Nascimento',P.fmt.data(rep.nascimento)],
+      ['E-mail',rep.email],['WhatsApp',P.fmt.tel(rep.whatsapp)],['Endereço',e.rua+', '+e.numero+(e.complemento?', '+e.complemento:'')+' · '+e.bairro+' · '+e.cidade+'/'+e.uf+' · '+P.fmt.cep(e.cep)],
+      ['Região de atuação',((rep.regiao&&rep.regiao.ufs)||[]).join(', ')+(rep.regiao&&rep.regiao.descricao?' · '+rep.regiao.descricao:'')]];
+    if(rep.razaoSocial)linhas.splice(2,0,['Razão social',rep.razaoSocial]);
+    if(rep.core)linhas.push(['Registro no Core',rep.core]);
+    document.getElementById('perfil').innerHTML=linhas.map(function(l){return '<div><dt>'+esc(l[0])+'</dt><dd>'+esc(l[1])+'</dd></div>';}).join('');
+    document.body.classList.remove('carregando');
+  });
+  document.getElementById('sair').addEventListener('click',function(){P.api('/api/rep/sair',{}).then(function(){location.assign('/representantes.html');});});
+
+  document.querySelectorAll('select.uf').forEach(P.opcoesUf);
+  P.cepAuto(frm,'fat_');P.cepAuto(frm,'ent_');
+  P.limparAoEditar(frm);
+  frm.addEventListener('change',function(e){var k=e.target.getAttribute('data-k');if(k)P.marcar(frm,k,'');});
+
+  // IE isento
+  var ie=document.getElementById('cli-ie'), isento=document.getElementById('cli-isento');
+  isento.addEventListener('change',function(){ie.disabled=isento.checked;if(isento.checked){ie.value='';P.marcar(frm,'cli_ie','');}});
+  // entrega em outro endereço
+  var igual=document.getElementById('ent-igual'), entBox=document.getElementById('ent-box');
+  igual.addEventListener('change',function(){entBox.hidden=igual.checked;});
+  // condição "Outra"
+  var pag=document.getElementById('cond-pag'), outraBox=document.getElementById('cond-outra-box');
+  pag.addEventListener('change',function(){outraBox.hidden=pag.value!=='Outra';});
+  try{var h=new Date();h.setMinutes(h.getMinutes()-h.getTimezoneOffset());document.getElementById('cond-prazo').min=h.toISOString().slice(0,10);}catch(x){}
+
+  // ---------- itens ----------
+  function renumerar(){
+    var its=lista.querySelectorAll('.item');
+    its.forEach(function(it,i){
+      it.querySelector('.idx').textContent=i+1;
+      it.querySelectorAll('[data-f]').forEach(function(el){
+        var f=el.getAttribute('data-f'), id='it'+i+'-'+f; el.id=id; el.setAttribute('data-k','item_'+i+'_'+f);
+        var lb=el.closest('.field').querySelector('label'); if(lb)lb.setAttribute('for',id);
+      });
+      it.querySelector('.item-rm').hidden=its.length===1;
+      it.querySelector('.item-rm').setAttribute('aria-label','Remover item '+(i+1));
+    });
+    totais();
+  }
+  function novoItem(dados,focar){
+    var n=tpl.content.firstElementChild.cloneNode(true);
+    if(dados)n.querySelectorAll('[data-f]').forEach(function(el){var v=dados[el.getAttribute('data-f')];if(v!=null)el.value=v;});
+    n.querySelector('.item-rm').addEventListener('click',function(){n.remove();renumerar();salvar();});
+    lista.appendChild(n);renumerar();
+    if(focar)n.querySelector('[data-f="descricao"]').focus();
+  }
+  function totais(){
+    var soma=0, com=0, its=lista.querySelectorAll('.item');
+    its.forEach(function(it){
+      var g=function(f){return it.querySelector('[data-f="'+f+'"]').value;};
+      var q=num(g('quantidade')), p=num(g('preco')), d=num(g('desconto'));if(isNaN(d))d=0;
+      var out=it.querySelector('.item-tot');
+      if(q>0&&p>=0&&d>=0&&d<=100){var t=Math.round(q*p*(1-d/100)*100)/100;soma+=t;com++;out.textContent=P.fmt.brl(t);}else out.textContent='a definir';
+    });
+    document.getElementById('total').textContent=com?P.fmt.brl(soma):'A definir';
+    document.getElementById('total-obs').textContent=com&&com<its.length?'Soma só dos itens com preço informado.':(com?'':'Nenhum preço informado.');
+  }
+  document.getElementById('add-item').addEventListener('click',function(){novoItem(null,true);document.getElementById('itens-err').textContent='';});
+  lista.addEventListener('input',totais);
+
+  // ---------- rascunho no navegador ----------
+  function coletar(){
+    var v=function(id){return document.getElementById(id).value.trim();};
+    return {
+      cliente:{razaoSocial:v('cli-razao'),nomeFantasia:v('cli-fantasia'),cnpj:v('cli-cnpj'),ie:v('cli-ie'),ieIsento:isento.checked,
+        comprador:v('cli-comprador'),telefone:v('cli-tel'),email:v('cli-email'),emailNfe:v('cli-nfe'),
+        enderecoFaturamento:P.lerEndereco(frm,'fat_'),entregaIgual:igual.checked,enderecoEntrega:P.lerEndereco(frm,'ent_'),
+        horarioRecebimento:v('cli-horario'),obsEntrega:v('cli-obsent')},
+      itens:[].map.call(lista.querySelectorAll('.item'),function(it){var o={};it.querySelectorAll('[data-f]').forEach(function(el){o[el.getAttribute('data-f')]=el.value.trim();});return o;}),
+      condicoes:{condicaoPagamento:pag.value,condicaoOutra:v('cond-outra'),formaPagamento:v('cond-forma'),frete:v('cond-frete'),transportadora:v('cond-transp'),
+        prazoEntrega:v('cond-prazo'),ordemCompra:v('cond-oc'),tabelaPreco:v('cond-tab'),observacoes:document.getElementById('cond-obs').value.trim()},
+      confirmacao:document.getElementById('confirma').checked
+    };
+  }
+  var tSalvar;
+  var pendente=false;
+  function gravar(){pendente=false;try{var d=coletar();d.confirmacao=false;localStorage.setItem(RASCUNHO,JSON.stringify(d));}catch(x){}}
+  function salvar(){pendente=true;clearTimeout(tSalvar);tSalvar=setTimeout(gravar,400);}
+  // grava o que ainda estava pendente se a pessoa sair ou recarregar a página logo depois de digitar
+  window.addEventListener('pagehide',function(){if(pendente){clearTimeout(tSalvar);gravar();}});
+  function restaurar(){
+    var d;try{d=JSON.parse(localStorage.getItem(RASCUNHO)||'null');}catch(x){d=null;}
+    if(!d){novoItem();return;}
+    var c=d.cliente||{}, k=d.condicoes||{}, set=function(id,val){if(val!=null)document.getElementById(id).value=val;};
+    set('cli-razao',c.razaoSocial);set('cli-fantasia',c.nomeFantasia);set('cli-cnpj',c.cnpj);set('cli-ie',c.ie);set('cli-comprador',c.comprador);
+    set('cli-tel',c.telefone);set('cli-email',c.email);set('cli-nfe',c.emailNfe);set('cli-horario',c.horarioRecebimento);set('cli-obsent',c.obsEntrega);
+    if(c.ieIsento){isento.checked=true;ie.disabled=true;}
+    ['fat_','ent_'].forEach(function(p){var e=(p==='fat_'?c.enderecoFaturamento:c.enderecoEntrega)||{};Object.keys(e).forEach(function(kk){var el=frm.querySelector('[data-k="'+p+kk+'"]');if(el&&e[kk])el.value=kk==='cep'?P.fmt.cep(e[kk]):e[kk];});});
+    if(c.entregaIgual===false){igual.checked=false;entBox.hidden=false;}
+    set('cond-pag',k.condicaoPagamento);outraBox.hidden=pag.value!=='Outra';set('cond-outra',k.condicaoOutra);set('cond-forma',k.formaPagamento);set('cond-frete',k.frete);
+    set('cond-transp',k.transportadora);set('cond-prazo',k.prazoEntrega);set('cond-oc',k.ordemCompra);set('cond-tab',k.tabelaPreco);set('cond-obs',k.observacoes);
+    (d.itens&&d.itens.length?d.itens:[null]).forEach(function(it){novoItem(it);});
+  }
+  restaurar();
+  P.mascaras();
+  frm.addEventListener('input',salvar);frm.addEventListener('change',salvar);
+  document.getElementById('limpar').addEventListener('click',function(){
+    try{localStorage.removeItem(RASCUNHO);}catch(x){}
+    frm.reset();lista.innerHTML='';novoItem();ie.disabled=false;entBox.hidden=true;outraBox.hidden=true;P.limpar(frm);aviso('');
+  });
+
+  // ---------- envio ----------
+  frm.addEventListener('submit',function(e){
+    e.preventDefault();P.limpar(frm);aviso('');
+    var d=coletar(), c=d.cliente, k=d.condicoes, ok=true, m=function(key,t){ok=false;P.marcar(frm,key,t);};
+    if(!c.razaoSocial)m('cli_razaoSocial','Obrigatório.');
+    if(!P.cnpjValido(c.cnpj))m('cli_cnpj','CNPJ inválido. Confira os números.');
+    if(!c.ieIsento&&!c.ie)m('cli_ie','Informe a IE ou marque "Isento".');
+    if(!c.comprador)m('cli_comprador','Obrigatório.');
+    if(P.dig(c.telefone).length<10)m('cli_telefone','Informe DDD e número.');
+    if(!P.emailValido(c.email))m('cli_email','E-mail inválido.');
+    if(c.emailNfe&&!P.emailValido(c.emailNfe))m('cli_emailNfe','E-mail inválido.');
+    if(!P.checarEndereco(frm,'fat_'))ok=false;
+    if(!c.entregaIgual&&!P.checarEndereco(frm,'ent_'))ok=false;
+    if(!d.itens.length){ok=false;document.getElementById('itens-err').textContent='Adicione ao menos um produto.';}
+    d.itens.forEach(function(it,i){
+      if(!it.descricao)m('item_'+i+'_descricao','Descreva o produto.');
+      if(!(num(it.quantidade)>0))m('item_'+i+'_quantidade','Quantidade inválida.');
+      if(it.preco&&!(num(it.preco)>=0))m('item_'+i+'_preco','Preço inválido.');
+      if(it.desconto&&!(num(it.desconto)>=0&&num(it.desconto)<=100))m('item_'+i+'_desconto','Entre 0 e 100.');
+    });
+    if(!k.condicaoPagamento)m('cond_condicaoPagamento','Escolha a condição.');
+    if(k.condicaoPagamento==='Outra'&&!k.condicaoOutra)m('cond_condicaoOutra','Descreva a condição.');
+    if(!k.formaPagamento)m('cond_formaPagamento','Escolha a forma.');
+    if(!k.frete)m('cond_frete','Escolha o frete.');
+    if(!d.confirmacao)m('confirmacao','Confirme para enviar.');
+    if(!ok){aviso('Confira os campos destacados.');P.focarPrimeiroErro(frm);return;}
+    if(c.entregaIgual)c.enderecoEntrega=null;
+    var b=document.getElementById('btn');b.classList.add('is-sending');b.disabled=true;
+    P.api('/api/rep/pedido',d).then(function(r){
+      if(r.ok){pendente=false;clearTimeout(tSalvar);try{localStorage.removeItem(RASCUNHO);}catch(x){}location.assign('/obrigado-pedido.html?n='+encodeURIComponent(r.numero));return;}
+      b.classList.remove('is-sending');b.disabled=false;
+      if(r.status===401){aviso('Sua sessão expirou. O rascunho está salvo: entre de novo e envie o pedido.');setTimeout(function(){location.assign('/representantes.html');},2500);return;}
+      if(r.campos){Object.keys(r.campos).forEach(function(key){if(!P.marcar(frm,key,r.campos[key])&&key==='itens')document.getElementById('itens-err').textContent=r.campos[key];});P.focarPrimeiroErro(frm);}
+      aviso(r.erro||'Não foi possível enviar agora. Tente de novo.');
+      if(!r.campos)msg.scrollIntoView({behavior:'smooth',block:'center'});
+    });
+  });
+})();
+</script>
+</body>
+</html>
