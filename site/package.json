@@ -1,0 +1,10 @@
+{
+  "name": "fuzzatrade-site",
+  "private": true,
+  "description": "Site da Fuzza Trade. HTML estático; a pasta netlify/functions guarda as funções do Portal do Representante.",
+  "type": "module",
+  "engines": { "node": ">=22.12.0" },
+  "dependencies": {
+    "@netlify/blobs": "11.1.9"
+  }
+}

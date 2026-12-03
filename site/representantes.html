@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal do Representante | Fuzza Trade</title>
+<meta name="description" content="Área restrita para representantes comerciais da Fuzza Trade enviarem pedidos.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/favicon-180.png">
+<meta name="theme-color" content="#13162a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/portal.css?v=1">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="w">
+<div class="top"><a href="/"><img src="assets/w_fuzza.png" alt="Fuzza Trade"></a><a class="back" href="/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>Voltar ao site</a></div>
+
+<p class="eyebrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Área restrita</p>
+<h1>Portal do Representante</h1>
+<p class="lead">Acesso exclusivo para os representantes comerciais da Fuzza. Entre com o seu e-mail e senha para enviar pedidos das lojas que você atende.</p>
+
+<div class="glass" id="caixa">
+<div class="tabs" role="tablist" aria-label="Acesso" id="abas">
+<button type="button" role="tab" id="tab-entrar" aria-controls="p-entrar" aria-selected="true">Entrar</button>
+<button type="button" role="tab" id="tab-cadastro" aria-controls="p-cadastro" aria-selected="false" tabindex="-1">Criar cadastro</button>
+</div>
+<p class="alert" id="msg" role="alert"></p>
+
+<!-- ENTRAR -->
+<form id="p-entrar" role="tabpanel" aria-labelledby="tab-entrar" novalidate>
+<div class="field"><label for="l-email">E-mail</label><input id="l-email" data-k="email" type="email" autocomplete="username" inputmode="email" required></div>
+<div class="field"><label for="l-senha">Senha</label><div class="pw"><input id="l-senha" data-k="senha" type="password" autocomplete="current-password" required><button type="button" aria-label="Mostrar senha" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></div></div>
+<div class="acoes">
+<button type="button" class="linkbtn" id="ir-esqueci">Esqueci minha senha</button>
+<button type="submit" class="btn-primary" id="b-entrar"><span>Entrar</span><span class="dot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></button>
+</div>
+</form>
+
+<!-- ESQUECI A SENHA -->
+<form id="p-esqueci" hidden novalidate>
+<p class="sec-d" style="margin-bottom:18px">Informe o e-mail do seu cadastro. Vamos enviar um link para você criar uma nova senha.</p>
+<div class="field"><label for="e-email">E-mail</label><input id="e-email" data-k="email" type="email" autocomplete="username" inputmode="email" required></div>
+<div class="acoes">
+<button type="button" class="linkbtn" id="volta-login">Voltar para Entrar</button>
+<button type="submit" class="btn-primary" id="b-esqueci"><span>Enviar link</span><span class="dot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></button>
+</div>
+</form>
+
+<!-- NOVA SENHA (link do e-mail) -->
+<form id="p-redefinir" hidden novalidate>
+<p class="sec-d" style="margin-bottom:18px">Crie a sua nova senha. Ela precisa ter 8 caracteres ou mais, com letras e números.</p>
+<div class="field"><label for="r-senha">Nova senha</label><div class="pw"><input id="r-senha" data-k="nova_senha" type="password" autocomplete="new-password" required><button type="button" aria-label="Mostrar senha" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></div></div>
+<div class="field"><label for="r-senha2">Repita a nova senha</label><input id="r-senha2" data-k="nova_senha2" type="password" autocomplete="new-password" required></div>
+<div class="center"><button type="submit" class="btn-primary" id="b-redefinir"><span>Salvar nova senha</span><span class="dot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></button></div>
+</form>
+
+<!-- CADASTRO -->
+<form id="p-cadastro" role="tabpanel" aria-labelledby="tab-cadastro" hidden novalidate>
+<div class="notice"><strong>Antes de começar:</strong> para criar o cadastro você precisa do <strong>código de acesso</strong> enviado pela equipe comercial da Fuzza. Campos com <span class="req">*</span> são obrigatórios.</div>
+
+<p class="sub-t">Seus dados</p>
+<div class="grid">
+<div class="field c12"><label for="c-nome">Nome completo <span class="req">*</span></label><input id="c-nome" data-k="nome" type="text" autocomplete="name" maxlength="120" required></div>
+<div class="field c6"><label for="c-cpf">CPF <span class="req">*</span></label><input id="c-cpf" data-k="cpf" data-mask="cpf" type="text" inputmode="numeric" placeholder="000.000.000-00" required></div>
+<div class="field c6"><label for="c-nasc">Data de nascimento <span class="req">*</span></label><input id="c-nasc" data-k="nascimento" type="date" autocomplete="bday" required></div>
+</div>
+
+<p class="sub-t">Empresa de representação</p>
+<div class="grid">
+<div class="field c6"><label for="c-fantasia">Nome fantasia <span class="req">*</span></label><input id="c-fantasia" data-k="nomeFantasia" type="text" autocomplete="organization" maxlength="120" required></div>
+<div class="field c6"><label for="c-cnpj">CNPJ <span class="req">*</span></label><input id="c-cnpj" data-k="cnpj" data-mask="cnpj" type="text" inputmode="numeric" placeholder="00.000.000/0000-00" required></div>
+<div class="field c8"><label for="c-razao">Razão social</label><input id="c-razao" data-k="razaoSocial" type="text" maxlength="160"></div>
+<div class="field c4"><label for="c-core">Registro no Core</label><input id="c-core" data-k="core" type="text" maxlength="30" placeholder="Ex.: 12345/SP"></div>
+</div>
+
+<p class="sub-t">Contato</p>
+<div class="grid">
+<div class="field c12"><label for="c-email">E-mail <span class="req">*</span></label><input id="c-email" data-k="email" type="email" autocomplete="email" inputmode="email" maxlength="160" required><p class="hint">Será o seu login e é para onde vamos mandar a cópia de cada pedido.</p></div>
+<div class="field c6"><label for="c-whats">WhatsApp <span class="req">*</span></label><input id="c-whats" data-k="whatsapp" data-mask="tel" type="tel" autocomplete="tel" placeholder="(00) 00000-0000" required></div>
+<div class="field c6"><label for="c-tel">Outro telefone</label><input id="c-tel" data-k="telefone" data-mask="tel" type="tel" placeholder="(00) 0000-0000"></div>
+</div>
+
+<p class="sub-t">Seu endereço</p>
+<div class="grid">
+<div class="field c4"><label for="c-cep">CEP <span class="req">*</span></label><input id="c-cep" data-k="end_cep" data-mask="cep" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" required></div>
+<div class="field c8"><label for="c-rua">Rua / avenida <span class="req">*</span></label><input id="c-rua" data-k="end_rua" type="text" autocomplete="address-line1" maxlength="160" required></div>
+<div class="field c3"><label for="c-num">Número <span class="req">*</span></label><input id="c-num" data-k="end_numero" type="text" maxlength="20" required></div>
+<div class="field c3"><label for="c-comp">Complemento</label><input id="c-comp" data-k="end_complemento" type="text" autocomplete="address-line2" maxlength="80"></div>
+<div class="field c6"><label for="c-bairro">Bairro <span class="req">*</span></label><input id="c-bairro" data-k="end_bairro" type="text" maxlength="80" required></div>
+<div class="field c8"><label for="c-cidade">Cidade <span class="req">*</span></label><input id="c-cidade" data-k="end_cidade" type="text" autocomplete="address-level2" maxlength="80" required></div>
+<div class="field c4"><label for="c-uf">UF <span class="req">*</span></label><select id="c-uf" data-k="end_uf" class="uf" autocomplete="address-level1" required></select></div>
+</div>
+
+<p class="sub-t">Região de atuação</p>
+<div class="field" role="group" aria-labelledby="ufs-l">
+<span class="lbl" id="ufs-l">Estados que você atende <span class="req">*</span></span>
+<div class="ufs" id="ufs" data-k="regiao_ufs"></div>
+<div class="ufs-acoes"><button type="button" id="ufs-limpar">Limpar seleção</button></div>
+</div>
+<div class="field"><label for="c-regiao">Cidades ou regiões <span class="req">*</span></label><textarea id="c-regiao" data-k="regiao_descricao" maxlength="400" style="min-height:96px" placeholder="Ex.: Campinas, Piracicaba, Rio Claro e região; Sul de Minas" required></textarea></div>
+
+<p class="sub-t">Acesso</p>
+<div class="grid">
+<div class="field c12"><label for="c-convite">Código de acesso <span class="req">*</span></label><input id="c-convite" data-k="convite" type="text" autocomplete="off" maxlength="80" required><p class="hint">Fornecido pela equipe comercial da Fuzza.</p></div>
+<div class="field c6"><label for="c-senha">Senha <span class="req">*</span></label><div class="pw"><input id="c-senha" data-k="senha" type="password" autocomplete="new-password" required><button type="button" aria-label="Mostrar senha" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></div><p class="hint">8 caracteres ou mais, com letras e números.</p></div>
+<div class="field c6"><label for="c-senha2">Repita a senha <span class="req">*</span></label><input id="c-senha2" data-k="senha2" type="password" autocomplete="new-password" required></div>
+</div>
+
+<div class="field"><label class="check"><input type="checkbox" id="c-lgpd" data-k="lgpd" required><span>Li e aceito a <a href="/privacidade.html" target="_blank" rel="noopener">política de privacidade</a>. Autorizo a Fuzza a guardar os meus dados para gerir os pedidos que eu enviar. <span class="req">*</span></span></label></div>
+
+<div class="center"><button type="submit" class="btn-primary" id="b-cadastro"><span>Criar cadastro e entrar</span><span class="dot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></button></div>
+</form>
+</div>
+<p class="foot">Dúvidas sobre o acesso? Fale com a equipe comercial da Fuzza. Tratamos os dados conforme a nossa <a href="/privacidade.html">política de privacidade</a>.</p>
+</div>
+
+<script src="assets/portal.js?v=1"></script>
+<script>
+(function(){
+  var P=window.Portal, msg=document.getElementById('msg');
+  var fEntrar=document.getElementById('p-entrar'), fCad=document.getElementById('p-cadastro'), fEsq=document.getElementById('p-esqueci'), fRed=document.getElementById('p-redefinir');
+  var tabE=document.getElementById('tab-entrar'), tabC=document.getElementById('tab-cadastro'), abas=document.getElementById('abas');
+  var DESTINO='/pedido-representante.html';
+  function aviso(t,ok){msg.textContent=t||'';msg.classList.toggle('ok',!!ok);}
+  function ocupado(b,s){b.classList.toggle('is-sending',s);b.disabled=s;}
+
+  // Já logado? Vai direto para o pedido.
+  var token=(location.search.match(/[?&]redefinir=([\w-]+)/)||[])[1];
+  if(!token){P.api('/api/rep/sessao').then(function(r){if(r.ok)location.replace(DESTINO);});}
+
+  function mostrar(qual){
+    [fEntrar,fCad,fEsq,fRed].forEach(function(f){f.hidden=f!==qual;});
+    abas.hidden=(qual===fEsq||qual===fRed);
+    tabE.setAttribute('aria-selected',qual===fEntrar?'true':'false'); tabE.tabIndex=qual===fEntrar?0:-1;
+    tabC.setAttribute('aria-selected',qual===fCad?'true':'false'); tabC.tabIndex=qual===fCad?0:-1;
+    aviso('');
+  }
+  tabE.addEventListener('click',function(){mostrar(fEntrar);});
+  tabC.addEventListener('click',function(){mostrar(fCad);});
+  abas.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){var c=fCad.hidden;mostrar(c?fCad:fEntrar);(c?tabC:tabE).focus();}});
+  document.getElementById('ir-esqueci').addEventListener('click',function(){var e=document.getElementById('l-email').value;mostrar(fEsq);document.getElementById('e-email').value=e;document.getElementById('e-email').focus();});
+  document.getElementById('volta-login').addEventListener('click',function(){mostrar(fEntrar);});
+  if(location.hash==='#cadastro')mostrar(fCad);
+  if(token){mostrar(fRed);}
+
+  // estados
+  var box=document.getElementById('ufs');
+  box.innerHTML=P.UFS.map(function(u){return '<label><input type="checkbox" value="'+u+'" aria-label="'+u+'"><span>'+u+'</span></label>';}).join('');
+  document.getElementById('ufs-limpar').addEventListener('click',function(){box.querySelectorAll('input').forEach(function(i){i.checked=false;});});
+  box.addEventListener('change',function(){P.marcar(fCad,'regiao_ufs','');});
+  document.querySelectorAll('select.uf').forEach(P.opcoesUf);
+  P.mascaras(); P.olhoSenha(); P.cepAuto(fCad,'end_');
+  [fEntrar,fCad,fEsq,fRed].forEach(P.limparAoEditar);
+  fCad.addEventListener('change',function(e){var k=e.target.getAttribute('data-k');if(k)P.marcar(fCad,k,'');});
+  try{var t=new Date();t.setFullYear(t.getFullYear()-18);document.getElementById('c-nasc').max=t.toISOString().slice(0,10);}catch(x){}
+
+  function errosDoServidor(form,r){
+    if(r.campos){Object.keys(r.campos).forEach(function(k){P.marcar(form,k,r.campos[k]);});P.focarPrimeiroErro(form);}
+    aviso(r.erro||'Não foi possível concluir. Tente de novo.');
+  }
+
+  // ENTRAR
+  fEntrar.addEventListener('submit',function(e){
+    e.preventDefault();P.limpar(fEntrar);aviso('');
+    var email=document.getElementById('l-email').value.trim(), senha=document.getElementById('l-senha').value, ok=true;
+    if(!P.emailValido(email))ok=!P.marcar(fEntrar,'email','Informe um e-mail válido.')&&ok;
+    if(!senha)ok=!P.marcar(fEntrar,'senha','Informe a senha.')&&ok;
+    if(!ok){P.focarPrimeiroErro(fEntrar);return;}
+    var b=document.getElementById('b-entrar');ocupado(b,true);
+    P.api('/api/rep/login',{email:email,senha:senha}).then(function(r){
+      if(r.ok){location.assign(DESTINO);return;}
+      ocupado(b,false);aviso(r.erro||'Não foi possível entrar.');
+    });
+  });
+
+  // ESQUECI
+  fEsq.addEventListener('submit',function(e){
+    e.preventDefault();P.limpar(fEsq);
+    var email=document.getElementById('e-email').value.trim();
+    if(!P.emailValido(email)){P.marcar(fEsq,'email','Informe um e-mail válido.');return;}
+    var b=document.getElementById('b-esqueci');ocupado(b,true);
+    P.api('/api/rep/senha',{acao:'pedir',email:email}).then(function(r){
+      ocupado(b,false);
+      if(r.ok)aviso(r.mensagem,true);else aviso(r.erro||'Não foi possível enviar agora.');
+    });
+  });
+
+  // REDEFINIR
+  fRed.addEventListener('submit',function(e){
+    e.preventDefault();P.limpar(fRed);
+    var s1=document.getElementById('r-senha').value, s2=document.getElementById('r-senha2').value;
+    if(s1.length<8||!/[A-Za-z]/.test(s1)||!/\d/.test(s1)){P.marcar(fRed,'nova_senha','Use 8 caracteres ou mais, com letras e números.');return;}
+    if(s1!==s2){P.marcar(fRed,'nova_senha2','As senhas não conferem.');return;}
+    var b=document.getElementById('b-redefinir');ocupado(b,true);
+    P.api('/api/rep/senha',{acao:'redefinir',token:token,senha:s1,senha2:s2}).then(function(r){
+      if(r.ok){try{history.replaceState(null,'','/representantes.html');}catch(x){}location.assign(DESTINO);return;}
+      ocupado(b,false);errosDoServidor(fRed,r);
+    });
+  });
+
+  // CADASTRO
+  fCad.addEventListener('submit',function(e){
+    e.preventDefault();P.limpar(fCad);aviso('');
+    var v=function(id){return document.getElementById(id).value.trim();};
+    var d={
+      nome:v('c-nome'),cpf:v('c-cpf'),nascimento:v('c-nasc'),nomeFantasia:v('c-fantasia'),cnpj:v('c-cnpj'),razaoSocial:v('c-razao'),core:v('c-core'),
+      email:v('c-email'),whatsapp:v('c-whats'),telefone:v('c-tel'),endereco:P.lerEndereco(fCad,'end_'),
+      regiao:{ufs:[].map.call(box.querySelectorAll('input:checked'),function(i){return i.value;}),descricao:v('c-regiao')},
+      convite:v('c-convite'),senha:document.getElementById('c-senha').value,senha2:document.getElementById('c-senha2').value,
+      lgpd:document.getElementById('c-lgpd').checked
+    };
+    var ok=true, m=function(k,t){ok=false;P.marcar(fCad,k,t);};
+    if(d.nome.length<5||d.nome.indexOf(' ')<0)m('nome','Informe o nome completo.');
+    if(!P.cpfValido(d.cpf))m('cpf','CPF inválido. Confira os números.');
+    if(!d.nascimento)m('nascimento','Informe a data de nascimento.');
+    if(!d.nomeFantasia)m('nomeFantasia','Obrigatório.');
+    if(!P.cnpjValido(d.cnpj))m('cnpj','CNPJ inválido. Confira os números.');
+    if(!P.emailValido(d.email))m('email','Informe um e-mail válido.');
+    var w=P.dig(d.whatsapp);if(w.length<10)m('whatsapp','Informe DDD e número.');
+    var t=P.dig(d.telefone);if(t&&t.length<10)m('telefone','Telefone incompleto.');
+    if(!P.checarEndereco(fCad,'end_'))ok=false;
+    if(!d.regiao.ufs.length)m('regiao_ufs','Escolha ao menos um estado.');
+    if(!d.regiao.descricao)m('regiao_descricao','Descreva as cidades ou regiões que você atende.');
+    if(!d.convite)m('convite','Informe o código de acesso.');
+    if(d.senha.length<8||!/[A-Za-z]/.test(d.senha)||!/\d/.test(d.senha))m('senha','Use 8 caracteres ou mais, com letras e números.');
+    if(d.senha!==d.senha2)m('senha2','As senhas não conferem.');
+    if(!d.lgpd)m('lgpd','É preciso aceitar para continuar.');
+    if(!ok){aviso('Confira os campos destacados.');P.focarPrimeiroErro(fCad);return;}
+    var b=document.getElementById('b-cadastro');ocupado(b,true);
+    P.api('/api/rep/cadastro',d).then(function(r){
+      if(r.ok){location.assign(DESTINO);return;}
+      ocupado(b,false);errosDoServidor(fCad,r);
+      if(!r.campos)document.getElementById('caixa').scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  });
+})();
+</script>
+</body>
+</html>
