@@ -4,8 +4,8 @@
 // Variáveis de ambiente usadas:
 //   ML_CLIENT_ID        "App ID" do aplicativo criado no DevCenter do Mercado Livre
 //   ML_CLIENT_SECRET    "Secret key" do mesmo aplicativo
-//   PAINEL_CHAVE        senha que vai no link da TV (…/?k=PAINEL_CHAVE)
-//   PAINEL_CHAVE_ADMIN  senha usada só uma vez para conectar a conta (…/api/conectar?k=PAINEL_CHAVE_ADMIN)
+//   PAINEL_CHAVE        senha que vai no link da TV (…/painel-vendas?k=PAINEL_CHAVE)
+//   PAINEL_CHAVE_ADMIN  senha usada só uma vez para conectar a conta (…/api/painel/conectar?k=PAINEL_CHAVE_ADMIN)
 //   META_MES            (opcional) meta de faturamento do mês, em reais. Ex.: 150000
 //   META_DIA            (opcional) meta de faturamento do dia, em reais. Ex.: 5000
 import { getStore } from '@netlify/blobs'
@@ -55,7 +55,7 @@ export function chaveDoPedido(req) {
 }
 
 export function redirectUri(req) {
-  return process.env.ML_REDIRECT_URI || `${new URL(req.url).origin}/api/retorno`
+  return process.env.ML_REDIRECT_URI || `${new URL(req.url).origin}/api/painel/retorno`
 }
 
 export const aleatorio = (n = 24) => randomBytes(n).toString('base64url')

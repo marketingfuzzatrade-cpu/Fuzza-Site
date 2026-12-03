@@ -1,6 +1,6 @@
 // Inicia a conexão da conta vendedora do Mercado Livre (feito uma vez, pelo responsável).
-// Uso: https://SEU-PAINEL.netlify.app/api/conectar?k=PAINEL_CHAVE_ADMIN
-import { AUTH, loja, pagina, chaveConfere, aleatorio, redirectUri } from '../lib/ml.mjs'
+// Uso: https://fuzzatrade.com.br/api/painel/conectar?k=PAINEL_CHAVE_ADMIN
+import { AUTH, loja, pagina, chaveConfere, aleatorio, redirectUri } from '../lib/painel-ml.mjs'
 
 export default async (req) => {
   const k = new URL(req.url).searchParams.get('k') || ''
@@ -20,4 +20,4 @@ export default async (req) => {
   return Response.redirect(url.toString(), 302)
 }
 
-export const config = { path: '/api/conectar' }
+export const config = { path: '/api/painel/conectar' }

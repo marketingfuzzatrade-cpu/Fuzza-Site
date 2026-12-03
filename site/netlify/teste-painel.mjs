@@ -1,5 +1,5 @@
 // Teste local com Mercado Livre e Netlify Blobs simulados (não chama nada de verdade).
-// Uso: node teste-local.mjs
+// Uso (na pasta site): npm install && node netlify/teste-painel.mjs
 const blobs = new Map()
 let etagN = 0
 process.env.NETLIFY_BLOBS_CONTEXT = Buffer.from(JSON.stringify({ edgeURL: 'http://blobs.local', uncachedEdgeURL: 'http://blobs.local', token: 't', siteID: 'site' })).toString('base64')
@@ -36,7 +36,7 @@ globalThis.fetch = async (url, opt = {}) => {
   if (u.pathname.startsWith('/post-purchase')) return Response.json({ paging: { total: 1 } })
   return new Response('?', { status: 404 })
 }
-const { default: dados } = await import('./netlify/functions/dados.mjs')
+const { default: dados } = await import('./functions/painel-dados.mjs')
 const pedir = (k) => dados(new Request('https://x.netlify.app/api/dados', { headers: { authorization: 'Bearer ' + k } }))
 console.log('sem chave ->', (await pedir('errada')).status)
 console.log('sem conta ->', JSON.stringify(await (await pedir('tv123')).json()))
