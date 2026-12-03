@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Formulários internos | Fuzza Trade</title>
+</head>
+<body>
+<!-- Formulários usados só pelas funções do Portal do Representante.
+     O Netlify lê esta página na publicação e cria os formulários em Forms.
+     As funções enviam as submissões para cá; os e-mails são configurados no Netlify
+     (Project configuration > Notifications > Form submission notifications).
+     Os formulários "-teste" recebem os envios das prévias (Deploy Previews). -->
+<form name="pedido-representante" method="POST" data-netlify="true" netlify-honeypot="campo-extra" hidden>
+  <input type="hidden" name="form-name" value="pedido-representante">
+  <input name="campo-extra">
+  <textarea name="subject"></textarea>
+  <textarea name="numero"></textarea>
+  <textarea name="enviado_em"></textarea>
+  <textarea name="email"></textarea>
+  <textarea name="cliente"></textarea>
+  <textarea name="produtos"></textarea>
+  <textarea name="pagamento_entrega"></textarea>
+  <textarea name="observacoes"></textarea>
+  <textarea name="representante"></textarea>
+</form>
+<form name="pedido-representante-teste" method="POST" data-netlify="true" netlify-honeypot="campo-extra" hidden>
+  <input type="hidden" name="form-name" value="pedido-representante-teste">
+  <input name="campo-extra">
+  <textarea name="subject"></textarea>
+  <textarea name="numero"></textarea>
+  <textarea name="enviado_em"></textarea>
+  <textarea name="email"></textarea>
+  <textarea name="cliente"></textarea>
+  <textarea name="produtos"></textarea>
+  <textarea name="pagamento_entrega"></textarea>
+  <textarea name="observacoes"></textarea>
+  <textarea name="representante"></textarea>
+</form>
+<form name="cadastro-representante" method="POST" data-netlify="true" netlify-honeypot="campo-extra" hidden>
+  <input type="hidden" name="form-name" value="cadastro-representante">
+  <input name="campo-extra">
+  <textarea name="subject"></textarea>
+  <textarea name="email"></textarea>
+  <textarea name="representante"></textarea>
+</form>
+<form name="cadastro-representante-teste" method="POST" data-netlify="true" netlify-honeypot="campo-extra" hidden>
+  <input type="hidden" name="form-name" value="cadastro-representante-teste">
+  <input name="campo-extra">
+  <textarea name="subject"></textarea>
+  <textarea name="email"></textarea>
+  <textarea name="representante"></textarea>
+</form>
+<form name="senha-representante" method="POST" data-netlify="true" netlify-honeypot="campo-extra" hidden>
+  <input type="hidden" name="form-name" value="senha-representante">
+  <input name="campo-extra">
+  <textarea name="subject"></textarea>
+  <textarea name="email"></textarea>
+  <textarea name="representante"></textarea>
+  <textarea name="link"></textarea>
+  <textarea name="instrucoes"></textarea>
+</form>
+<form name="senha-representante-teste" method="POST" data-netlify="true" netlify-honeypot="campo-extra" hidden>
+  <input type="hidden" name="form-name" value="senha-representante-teste">
+  <input name="campo-extra">
+  <textarea name="subject"></textarea>
+  <textarea name="email"></textarea>
+  <textarea name="representante"></textarea>
+  <textarea name="link"></textarea>
+  <textarea name="instrucoes"></textarea>
+</form>
+<p>Página interna.</p>
+</body>
+</html>

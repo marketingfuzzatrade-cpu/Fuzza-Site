@@ -1,9 +1,10 @@
 // POST /api/rep/senha
-//   { acao: "pedir", email }            -> envia link de redefinição para o e-mail cadastrado
+//   { acao: "pedir", email }            -> manda o link de redefinição para a equipe da Fuzza (Netlify Forms),
+//                                          que o encaminha ao e-mail cadastrado do representante
 //   { acao: "redefinir", token, senha, senha2 } -> troca a senha e encerra as sessões antigas
-import { lerJsonSeguro, erro, json, txt, lojas, excedeuLimite, enviarEmail, gerarHash, senhaForte, sha256, tokenAleatorio, criarCookieSessao, esc } from '../lib/comum.mjs'
+import { lerJsonSeguro, erro, json, txt, lojas, excedeuLimite, enviarFormulario, gerarHash, senhaForte, sha256, tokenAleatorio, criarCookieSessao, fmtTel } from '../lib/comum.mjs'
 
-const VALIDADE_MIN = 60
+const VALIDADE_HORAS = 48 // a equipe da Fuzza encaminha o link, então ele precisa durar mais
 
 export default async (req, context) => {
   const { dados: d, falha } = await lerJsonSeguro(req)
@@ -14,21 +15,22 @@ export default async (req, context) => {
 
   if (d.acao === 'pedir') {
     const email = txt(d.email, 160).toLowerCase()
-    const resposta = json(200, { ok: true, mensagem: 'Se este e-mail estiver cadastrado, você vai receber um link para criar uma nova senha em alguns minutos.' })
+    const resposta = json(200, { ok: true, mensagem: 'Pedido recebido. Se este e-mail estiver cadastrado, a equipe da Fuzza vai enviar para ele o link para criar uma nova senha.' })
     if (!email) return erro(400, 'Informe o e-mail.')
     if ((await excedeuLimite(`senha-ip:${context?.ip || 'x'}`, 10, 60)) || (await excedeuLimite(`senha:${email}`, 3, 60))) return resposta
     const rep = await reps.get(`rep/${email}`, { type: 'json' })
     if (!rep || rep.status === 'bloqueado') return resposta
     const token = tokenAleatorio()
-    await ctl.setJSON(`reset/${sha256(token)}`, { email, exp: Date.now() + VALIDADE_MIN * 60_000 })
+    await ctl.setJSON(`reset/${sha256(token)}`, { email, exp: Date.now() + VALIDADE_HORAS * 3600_000 })
     const link = `${new URL(req.url).origin}/representantes.html?redefinir=${token}`
-    const envio = await enviarEmail({
-      para: email,
-      assunto: 'Fuzza Trade: redefinir sua senha do Portal do Representante',
-      texto: `Olá, ${rep.nome}.\n\nPara criar uma nova senha, abra o link abaixo (vale por ${VALIDADE_MIN} minutos):\n${link}\n\nSe não foi você que pediu, ignore este e-mail.`,
-      html: `<p>Olá, ${esc(rep.nome)}.</p><p>Para criar uma nova senha no Portal do Representante da Fuzza Trade, clique no link abaixo. Ele vale por ${VALIDADE_MIN} minutos.</p><p><a href="${esc(link)}">Criar nova senha</a></p><p style="color:#777">Se não foi você que pediu, ignore este e-mail.</p>`
+    const envio = await enviarFormulario(req, context, 'senha-representante', {
+      subject: `Representante pediu nova senha: ${rep.nome}`,
+      email,
+      representante: `${rep.nome} (${rep.nomeFantasia}) | WhatsApp ${fmtTel(rep.whatsapp)}`,
+      link,
+      instrucoes: `Encaminhe o link acima SOMENTE para ${email} (o e-mail do cadastro). Ele vale por ${VALIDADE_HORAS} horas e só funciona uma vez. Se o representante não pediu, ignore.`
     })
-    if (!envio.ok) console.error('[rep-senha] e-mail não enviado:', envio.motivo)
+    if (!envio.ok) console.error('[rep-senha] aviso não enviado:', envio.motivo)
     return resposta
   }
 

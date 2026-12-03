@@ -1,43 +1,48 @@
 # Portal do Representante
 
 Área restrita em `/representantes.html` para representantes comerciais criarem cadastro, entrarem e enviarem pedidos.
-Cada pedido vai por e-mail para a Fuzza (padrão: adimari.nadai@fuzzatrade.com.br) com todos os dados do representante, e uma cópia vai para o representante.
+Cada pedido chega por e-mail à Fuzza (Adimari) com todos os dados do representante, pelo mesmo recurso dos formulários de contato e vagas (Netlify Forms). Não precisa de caixa de e-mail, senha de SMTP nem serviço externo.
 
 ## Páginas
 - `site/representantes.html`: entrar, criar cadastro, esqueci a senha e criar nova senha.
 - `site/pedido-representante.html`: formulário de pedido (só abre com login).
 - `site/obrigado-pedido.html`: confirmação com o número do pedido.
+- `site/formularios-portal.html`: página interna que só declara os formulários para o Netlify. Não mexer nos nomes dos campos.
 - Ícone de login no cabeçalho e link "Área do representante" no rodapé de `site/index.html`.
 
 ## Como funciona por trás
 - Funções do Netlify em `site/netlify/functions` (endereços `/api/rep/...`).
-- Cadastros e cópia de cada pedido ficam no Netlify Blobs (armazenamento do próprio Netlify, sem banco externo).
+- Cadastros e cópia de cada pedido ficam no Netlify Blobs (armazenamento do próprio Netlify).
   Lojas: `representantes`, `pedidos-representantes`, `portal-controle`. Dá para ver em Netlify > Blobs.
 - Senhas guardadas com scrypt (nunca em texto). Sessão em cookie HttpOnly, Secure, SameSite=Strict, assinado, válido por 12 horas.
 - Só cria cadastro quem tem o código de acesso (`REP_CODIGO_CONVITE`). Trocar o código não derruba quem já tem cadastro.
 - Limite de tentativas no login, cadastro, pedidos e redefinição de senha.
-- E-mail enviado pelo Resend (https://resend.com).
+- Depois de validar o login e os dados, a função envia uma submissão para um formulário do Netlify Forms. O Netlify manda o e-mail.
 
-## Envio de e-mail
-O portal envia pela caixa de e-mail da própria Fuzza (servidor mail.fuzzatrade.com.br, já autorizado no SPF do domínio).
-Alternativa: Resend (precisa de 3 registros no DNS do Cloudflare de quem administra o domínio).
+## Formulários (Netlify > Forms)
+| Formulário | Quando chega | Para quem configurar |
+|---|---|---|
+| `pedido-representante` | A cada pedido enviado | Adimari (adimari.nadai@fuzzatrade.com.br) |
+| `cadastro-representante` | A cada novo cadastro | Adimari ou o comercial |
+| `senha-representante` | Quando um representante pede nova senha | Quem vai encaminhar o link ao representante |
+| `...-teste` (os três) | Mesmos avisos, mas vindos das prévias (Deploy Previews) | marketing@fuzzatrade.com.br |
 
-## Configuração no Netlify (Project configuration > Environment variables)
+Configurar em Project configuration > Notifications > Emails and webhooks > Form submission notifications > Add notification > Email notification, escolhendo o formulário.
+
+### Esqueci a senha
+O representante pede em "Esqueci minha senha". O link de nova senha chega para a equipe da Fuzza (formulário `senha-representante`), que encaminha **somente para o e-mail do cadastro** que aparece no aviso. O link vale 48 horas e só funciona uma vez.
+
+## Variáveis no Netlify (Project configuration > Environment variables)
 | Variável | O que colocar |
 |---|---|
-| `REP_CODIGO_CONVITE` | O código que a Fuzza passa aos representantes para criarem o cadastro. Marcar como secreta. |
-| `SMTP_HOST` | `mail.fuzzatrade.com.br` |
-| `SMTP_PORTA` | `465` (SSL). Use `587` se o provedor pedir STARTTLS. |
-| `SMTP_USUARIO` | O endereço da caixa que envia (ex.: pedidos@fuzzatrade.com.br). |
-| `SMTP_SENHA` | A senha dessa caixa. Marcar como secreta. |
-| `EMAIL_PEDIDOS` | Para onde vão os pedidos. Padrão: adimari.nadai@fuzzatrade.com.br. Vários separados por vírgula. |
-| `EMAIL_PEDIDOS_TESTE` | Opcional. Nas prévias (Deploy Previews), os pedidos vão para este e-mail em vez do real. |
-| `EMAIL_NOME_REMETENTE` | Opcional. Nome que aparece no remetente. |
-| `RESEND_API_KEY`, `EMAIL_REMETENTE` | Só se trocar para o Resend (sem `SMTP_HOST`). |
+| `REP_CODIGO_CONVITE` | O código que a Fuzza passa aos representantes para criarem o cadastro. |
+| `SESSAO_SEGREDO` | Opcional. Se não existir, o segredo da sessão é gerado sozinho e guardado no Netlify Blobs. |
 
-O segredo que assina a sessão é gerado sozinho na primeira vez e fica guardado no Netlify Blobs (opcionalmente dá para definir `SESSAO_SEGREDO` com 32+ caracteres).
-
-Depois de salvar as variáveis, faça um novo deploy.
+Depois de mudar variáveis, faça um novo deploy.
 
 ## Bloquear um representante
 No Netlify Blobs, loja `representantes`, abra `rep/<email>` e troque `"status": "ativo"` por `"status": "bloqueado"`.
+
+## Observações
+- O representante não recebe cópia do pedido por e-mail: a confirmação é o número do pedido na tela.
+- Nos planos atuais do Netlify (por créditos), envios de formulário são gratuitos e sem limite.

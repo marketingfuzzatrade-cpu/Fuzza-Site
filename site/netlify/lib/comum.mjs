@@ -8,7 +8,6 @@ const scrypt = promisify(scryptCb)
 
 export const COOKIE = 'fz_rep'
 export const SESSAO_HORAS = 12
-export const DESTINO_PADRAO = 'adimari.nadai@fuzzatrade.com.br'
 
 // ---------- armazenamento (Netlify Blobs) ----------
 export const lojas = {
@@ -224,71 +223,31 @@ export async function zerarLimite(chave) {
   await lojas.controle().delete(`limite/${sha256(chave)}`)
 }
 
-// ---------- e-mail ----------
-// Duas formas de envio, escolhidas pelas variáveis de ambiente:
-//  1) SMTP (caixa de e-mail da própria Fuzza): SMTP_HOST, SMTP_USUARIO, SMTP_SENHA [, SMTP_PORTA]
-//  2) Resend: RESEND_API_KEY e EMAIL_REMETENTE
-let transporteSmtp
-async function enviarSmtp({ para, assunto, html, texto, responderPara }) {
-  const usuario = process.env.SMTP_USUARIO
-  const senha = process.env.SMTP_SENHA
-  if (!usuario || !senha) return { ok: false, motivo: 'SMTP incompleto (SMTP_USUARIO / SMTP_SENHA).' }
-  if (!transporteSmtp) {
-    const { default: nodemailer } = await import('nodemailer')
-    const porta = Number(process.env.SMTP_PORTA || 465)
-    transporteSmtp = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: porta,
-      secure: porta === 465,
-      requireTLS: porta !== 465,
-      auth: { user: usuario, pass: senha },
-      connectionTimeout: 10_000,
-      greetingTimeout: 10_000,
-      socketTimeout: 15_000
-    })
-  }
-  try {
-    await transporteSmtp.sendMail({
-      from: { name: process.env.EMAIL_NOME_REMETENTE || 'Portal do Representante | Fuzza Trade', address: usuario },
-      to: Array.isArray(para) ? para : [para],
-      replyTo: responderPara || undefined,
-      subject: assunto, html, text: texto
-    })
-    return { ok: true }
-  } catch (e) {
-    transporteSmtp = null
-    return { ok: false, motivo: `SMTP falhou: ${e.code || ''} ${e.message}`.slice(0, 300) }
-  }
-}
-
-export async function enviarEmail(msg) {
-  if (process.env.SMTP_HOST) return enviarSmtp(msg)
-  const { para, assunto, html, texto, responderPara } = msg
-  const chave = process.env.RESEND_API_KEY
-  const de = process.env.EMAIL_REMETENTE
-  if (!chave || !de) return { ok: false, motivo: 'E-mail ainda não configurado (SMTP_HOST ou RESEND_API_KEY).' }
-  const corpo = { from: de, to: Array.isArray(para) ? para : [para], subject: assunto, html, text: texto }
-  if (responderPara) corpo.reply_to = responderPara
-  try {
-    const r = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${chave}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(corpo)
-    })
-    if (!r.ok) return { ok: false, motivo: `Resend respondeu ${r.status}: ${(await r.text()).slice(0, 300)}` }
-    return { ok: true }
-  } catch (e) {
-    return { ok: false, motivo: `Falha de rede ao enviar e-mail: ${e.message}` }
-  }
-}
-
-// Em prévias (Deploy Preview / branch deploy), se EMAIL_PEDIDOS_TESTE existir, os e-mails vão para ele,
-// para testes não chegarem ao destinatário real.
-export function destinoPedidos(context) {
+// ---------- avisos para a Fuzza (Netlify Forms) ----------
+// Os avisos vão pelo mesmo recurso dos formulários de contato e vagas: a função envia uma
+// submissão para um formulário do Netlify (declarado em formularios-portal.html) e o Netlify
+// manda o e-mail para quem estiver configurado em Forms > notificações. Sem caixa de e-mail nem senha.
+// Fora da produção (prévias), usa o formulário "<nome>-teste", para testes não chegarem ao destino real.
+export function nomeFormulario(nome, context) {
   const ctx = context?.deploy?.context
-  const teste = process.env.EMAIL_PEDIDOS_TESTE
-  const lista = ctx && ctx !== 'production' && teste ? teste : (process.env.EMAIL_PEDIDOS || DESTINO_PADRAO)
-  return lista.split(',').map((s) => s.trim()).filter(Boolean)
+  return ctx && ctx !== 'production' ? `${nome}-teste` : nome
+}
+
+export async function enviarFormulario(req, context, nome, campos) {
+  const corpo = new URLSearchParams({ 'form-name': nomeFormulario(nome, context) })
+  for (const [k, v] of Object.entries(campos)) corpo.append(k, String(v ?? ''))
+  try {
+    const r = await fetch(`${new URL(req.url).origin}/formularios-portal.html`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: corpo.toString(),
+      redirect: 'manual'
+    })
+    if (r.status >= 400) return { ok: false, motivo: `Netlify Forms respondeu ${r.status}` }
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, motivo: `Falha de rede ao enviar o formulário: ${e.message}` }
+  }
 }
 
 // Dados públicos do representante (sem senha e campos internos).

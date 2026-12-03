@@ -1,8 +1,8 @@
 // POST /api/rep/pedido : recebe o pedido do representante logado, guarda uma cópia
-// e envia tudo por e-mail para a Fuzza (EMAIL_PEDIDOS, padrão adimari.nadai@fuzzatrade.com.br).
+// e manda tudo para a Fuzza pelo formulário "pedido-representante" do Netlify Forms (e-mail configurado no Netlify).
 import {
   lerJsonSeguro, erro, json, txt, txtLongo, digitos, cnpjValido, emailValido, lerEndereco, lojas,
-  repDaSessao, excedeuLimite, enviarEmail, destinoPedidos, esc, fmtCpf, fmtCnpj, fmtTel, fmtEndereco, fmtData, fmtCep
+  repDaSessao, excedeuLimite, enviarFormulario, fmtCpf, fmtCnpj, fmtTel, fmtEndereco, fmtData, fmtCep
 } from '../lib/comum.mjs'
 import { randomBytes } from 'node:crypto'
 
@@ -110,7 +110,7 @@ export default async (req, context) => {
   const pedido = { numero, criadoEm: agora.toISOString(), representante: repDados, cliente, itens, condicoes, totalGeral: comPreco.length ? totalGeral : null }
   await lojas.pedidos().setJSON(`pedido/${numero}`, pedido)
 
-  // ---------- e-mail ----------
+  // ---------- aviso para a Fuzza ----------
   const secRep = [
     ['Nome', rep.nome], ['Nome fantasia', rep.nomeFantasia], ['Razão social', rep.razaoSocial || '-'],
     ['CNPJ', fmtCnpj(rep.cnpj)], ['CPF', fmtCpf(rep.cpf)], ['Nascimento', fmtData(rep.nascimento)],
@@ -134,54 +134,24 @@ export default async (req, context) => {
     ['Nº do pedido de compra do cliente', condicoes.ordemCompra || '-']
   ]
 
-  const tabela = (linhas) => `<table cellpadding="6" style="border-collapse:collapse;width:100%;font-size:14px">${linhas.map(([a, b]) => `<tr><td style="width:38%;color:#555;border-bottom:1px solid #eee;vertical-align:top"><b>${esc(a)}</b></td><td style="border-bottom:1px solid #eee">${esc(b)}</td></tr>`).join('')}</table>`
-  const titulo = (t) => `<h2 style="margin:26px 0 8px;font-size:16px;color:#13162a;border-left:4px solid #fbbf26;padding-left:8px">${esc(t)}</h2>`
-  const th = (t, al = 'left') => `<th style="text-align:${al};padding:6px;background:#13162a;color:#fff;font-size:13px">${t}</th>`
-  const td = (t, al = 'left') => `<td style="text-align:${al};padding:6px;border-bottom:1px solid #eee;font-size:14px;vertical-align:top">${t}</td>`
-  const tabItens = `<table cellpadding="0" style="border-collapse:collapse;width:100%">
-<tr>${th('#')}${th('Código')}${th('Produto')}${th('Qtd', 'right')}${th('Un')}${th('Preço un.', 'right')}${th('Desc.', 'right')}${th('Total', 'right')}</tr>
-${itens.map((it, i) => `<tr>${td(i + 1)}${td(esc(it.codigo || '-'))}${td(esc(it.descricao) + (it.acabamento ? `<br><span style="color:#777">${esc(it.acabamento)}</span>` : ''))}${td(fmtQtd(it.quantidade), 'right')}${td(esc(it.unidade))}${td(it.preco === null ? 'a definir' : brl(it.preco), 'right')}${td(it.desconto ? `${fmtQtd(it.desconto)}%` : '-', 'right')}${td(it.total === null ? '-' : brl(it.total), 'right')}</tr>`).join('')}
-<tr><td colspan="7" style="text-align:right;padding:8px 6px;font-weight:bold">Total do pedido</td><td style="text-align:right;padding:8px 6px;font-weight:bold">${esc(totalTexto)}</td></tr></table>`
+  const linhaItens = itens.map((it, i) => `${i + 1}. ${it.codigo ? `[${it.codigo}] ` : ''}${it.descricao}${it.acabamento ? ` (${it.acabamento})` : ''} | ${fmtQtd(it.quantidade)} ${it.unidade} | ${it.preco === null ? 'preço a definir' : brl(it.preco)}${it.desconto ? ` | desc. ${fmtQtd(it.desconto)}%` : ''}${it.total === null ? '' : ` | total ${brl(it.total)}`}`).join('\n')
 
-  const html = `<div style="font-family:Arial,Helvetica,sans-serif;color:#222;max-width:820px">
-<p style="margin:0 0 4px;font-size:13px;color:#777">Portal do Representante · Fuzza Trade</p>
-<h1 style="margin:0 0 6px;font-size:22px;color:#13162a">Pedido Nº ${esc(numero)}</h1>
-<p style="margin:0;color:#555">Enviado em ${esc(quando)} por ${esc(rep.nome)} (${esc(rep.nomeFantasia)})</p>
-${titulo('Cliente a faturar')}${tabela(secCli)}
-${titulo('Produtos')}${tabItens}
-${titulo('Pagamento e entrega')}${tabela(secCond)}
-${condicoes.observacoes ? `${titulo('Observações do pedido')}<p style="white-space:pre-wrap;font-size:14px">${esc(condicoes.observacoes)}</p>` : ''}
-${titulo('Representante')}${tabela(secRep)}
-<p style="margin-top:24px;font-size:12px;color:#888">Responder este e-mail fala direto com o representante (${esc(rep.email)}).</p></div>`
-
-  const bloco = (t, linhas) => `== ${t} ==\n${linhas.map(([a, b]) => `${a}: ${b}`).join('\n')}`
-  const texto = [
-    `PEDIDO Nº ${numero} | enviado em ${quando}`,
-    bloco('CLIENTE A FATURAR', secCli),
-    `== PRODUTOS ==\n${itens.map((it, i) => `${i + 1}. ${it.codigo ? `[${it.codigo}] ` : ''}${it.descricao}${it.acabamento ? ` (${it.acabamento})` : ''} | ${fmtQtd(it.quantidade)} ${it.unidade} | ${it.preco === null ? 'preço a definir' : brl(it.preco)}${it.desconto ? ` | desc. ${fmtQtd(it.desconto)}%` : ''}${it.total === null ? '' : ` | total ${brl(it.total)}`}`).join('\n')}\nTOTAL: ${totalTexto}`,
-    bloco('PAGAMENTO E ENTREGA', secCond),
-    condicoes.observacoes ? `== OBSERVAÇÕES ==\n${condicoes.observacoes}` : '',
-    bloco('REPRESENTANTE', secRep)
-  ].filter(Boolean).join('\n\n')
-
-  const envio = await enviarEmail({
-    para: destinoPedidos(context),
-    assunto: `Pedido ${numero} | ${cliente.razaoSocial} | Rep. ${rep.nome}`,
-    html, texto, responderPara: rep.email
+  const envio = await enviarFormulario(req, context, 'pedido-representante', {
+    subject: `Pedido ${numero} | ${cliente.razaoSocial} | Rep. ${rep.nome}`,
+    numero,
+    enviado_em: quando,
+    email: rep.email,
+    cliente: secCli.map(([a, b]) => `${a}: ${b}`).join('\n'),
+    produtos: `${linhaItens}\nTOTAL: ${totalTexto}`,
+    pagamento_entrega: secCond.map(([a, b]) => `${a}: ${b}`).join('\n'),
+    observacoes: condicoes.observacoes || '-',
+    representante: secRep.map(([a, b]) => `${a}: ${b}`).join('\n')
   })
   if (!envio.ok) {
-    console.error('[rep-pedido] e-mail não enviado:', envio.motivo)
-    await lojas.pedidos().setJSON(`pedido/${numero}`, { ...pedido, emailEnviado: false, falhaEmail: envio.motivo })
-    return json(502, { ok: false, numero, erro: `Seu pedido foi salvo com o número ${numero}, mas o e-mail para a Fuzza não saiu. Avise a equipe da Fuzza informando esse número.` })
+    console.error('[rep-pedido] aviso não enviado:', envio.motivo)
+    await lojas.pedidos().setJSON(`pedido/${numero}`, { ...pedido, avisoEnviado: false, falhaAviso: envio.motivo })
+    return json(502, { ok: false, numero, erro: `Seu pedido foi salvo com o número ${numero}, mas não conseguimos avisar a Fuzza agora. Avise a equipe da Fuzza informando esse número.` })
   }
-
-  // Cópia para o representante (melhor esforço).
-  await enviarEmail({
-    para: rep.email,
-    assunto: `Cópia do seu pedido ${numero} | ${cliente.razaoSocial}`,
-    html: `<p style="font-family:Arial,sans-serif">Olá, ${esc(rep.nome.split(' ')[0])}. Recebemos o pedido abaixo. A equipe da Fuzza vai dar sequência.</p>${html}`,
-    texto: `Recebemos o seu pedido. Segue a cópia.\n\n${texto}`
-  }).catch(() => {})
 
   return json(200, { ok: true, numero })
 }
