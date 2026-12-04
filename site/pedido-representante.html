@@ -286,7 +286,7 @@
     if(c.entregaIgual)c.enderecoEntrega=null;
     var b=document.getElementById('btn');b.classList.add('is-sending');b.disabled=true;
     P.api('/api/rep/pedido',d).then(function(r){
-      if(r.ok){pendente=false;clearTimeout(tSalvar);try{localStorage.removeItem(RASCUNHO);}catch(x){}location.assign('/obrigado-pedido.html?n='+encodeURIComponent(r.numero));return;}
+      if(r.ok){pendente=false;clearTimeout(tSalvar);try{localStorage.removeItem(RASCUNHO);}catch(x){}location.assign('/obrigado-pedido.html?n='+encodeURIComponent(r.numero)+(r.copia?'&c=1':''));return;}
       b.classList.remove('is-sending');b.disabled=false;
       if(r.status===401){aviso('Sua sessão expirou. O rascunho está salvo: entre de novo e envie o pedido.');setTimeout(function(){location.assign('/representantes.html');},2500);return;}
       if(r.campos){Object.keys(r.campos).forEach(function(key){if(!P.marcar(frm,key,r.campos[key])&&key==='itens')document.getElementById('itens-err').textContent=r.campos[key];});P.focarPrimeiroErro(frm);}

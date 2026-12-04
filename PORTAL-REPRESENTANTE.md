@@ -37,6 +37,10 @@ O representante pede em "Esqueci minha senha". O link de nova senha chega para a
 |---|---|
 | `REP_CODIGO_CONVITE` | O código que a Fuzza passa aos representantes para criarem o cadastro. |
 | `SESSAO_SEGREDO` | Opcional. Se não existir, o segredo da sessão é gerado sozinho e guardado no Netlify Blobs. |
+| `SMTP_HOST` | `mail.fuzzatrade.com.br` (cópia do pedido para o representante) |
+| `SMTP_PORTA` | `465` (SSL) |
+| `SMTP_USUARIO` | `pedidos@fuzzatrade.com.br` |
+| `SMTP_SENHA` | A senha da caixa pedidos@. Marcar como secreta. Nunca colar em chat ou e-mail. |
 
 Depois de mudar variáveis, faça um novo deploy.
 
@@ -44,5 +48,5 @@ Depois de mudar variáveis, faça um novo deploy.
 No Netlify Blobs, loja `representantes`, abra `rep/<email>` e troque `"status": "ativo"` por `"status": "bloqueado"`.
 
 ## Observações
-- O representante não recebe cópia do pedido por e-mail: a confirmação é o número do pedido na tela.
+- O representante recebe uma cópia do pedido por e-mail, enviada pela caixa pedidos@fuzzatrade.com.br (SMTP da W2Z). Se o SMTP falhar ou não estiver configurado, o pedido vale do mesmo jeito: o aviso para a Fuzza não depende da cópia. Nas prévias, o assunto da cópia começa com [TESTE].
 - Nos planos atuais do Netlify (por créditos), envios de formulário são gratuitos e sem limite.
