@@ -173,6 +173,8 @@ async function segredo() {
   return (segredoCache = s)
 }
 const assinar = async (dados) => createHmac('sha256', await segredo()).update(dados).digest('base64url')
+// Assinatura com um rótulo, para outros cookies (ex.: Portal de Despesas) não valerem como este.
+export const assinarTexto = async (rotulo, dados) => createHmac('sha256', await segredo()).update(`${rotulo}|${dados}`).digest('base64url')
 
 export async function criarCookieSessao(email, versao) {
   const exp = Date.now() + SESSAO_HORAS * 3600 * 1000
@@ -182,7 +184,7 @@ export async function criarCookieSessao(email, versao) {
 }
 export const cookieSaida = () => `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`
 
-function lerCookie(req, nome) {
+export function lerCookie(req, nome) {
   const c = req.headers.get('cookie') || ''
   for (const parte of c.split(';')) {
     const i = parte.indexOf('=')
@@ -262,7 +264,7 @@ export async function enviarFormulario(req, context, nome, campos) {
 let transporteSmtp = null
 export const smtpConfigurado = () => Boolean(process.env.SMTP_HOST && process.env.SMTP_USUARIO && process.env.SMTP_SENHA)
 
-export async function enviarSmtp({ para, assunto, html, texto }) {
+export async function enviarSmtp({ para, copia, responderPara, assunto, html, texto, anexos, remetente }) {
   if (!smtpConfigurado()) return { ok: false, motivo: 'SMTP não configurado.' }
   const usuario = process.env.SMTP_USUARIO
   try {
@@ -280,9 +282,12 @@ export async function enviarSmtp({ para, assunto, html, texto }) {
       })
     }
     await transporteSmtp.sendMail({
-      from: { name: 'Fuzza Trade | Portal do Representante', address: usuario },
+      from: { name: remetente || 'Fuzza Trade | Portal do Representante', address: usuario },
       to: para,
-      subject: assunto, html, text: texto
+      ...(copia ? { cc: copia } : {}),
+      ...(responderPara ? { replyTo: responderPara } : {}),
+      subject: assunto, html, text: texto,
+      ...(anexos && anexos.length ? { attachments: anexos } : {})
     })
     return { ok: true }
   } catch (e) {
