@@ -63,6 +63,17 @@
   function calcular(rel) {
     var reg = REGIOES[rel && rel.regiao] || REGIOES.BR;
     var gastos = (rel && Array.isArray(rel.gastos)) ? rel.gastos : [];
+    // Reembolso de compra (fora de viagem): só soma as notas. Sem diária e sem adiantamento.
+    if (rel && rel.tipo === 'compra') {
+      var tot = 0, porCat = {};
+      gastos.forEach(function (g) { var v = valorBrl(g); tot += v; porCat[g.categoria] = r2((porCat[g.categoria] || 0) + v); });
+      tot = r2(tot);
+      return {
+        compra: true, regiao: reg, dias: [], porCategoria: porCat,
+        totalGastos: tot, adiantamento: 0, adiantamentoMoeda: 'BRL', adiantamentoOriginal: 0, adiantamentoCotacao: 1,
+        semCotacaoAdiantamento: false, aReceber: tot, diferencaDiaria: 0, semDolar: []
+      };
+    }
     var dias = diasDaViagem(rel.ida, rel.volta);
     var porDia = {}, total = 0, porCategoria = {};
     gastos.forEach(function (g) {

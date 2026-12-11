@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/portal.css?v=1">
-<link rel="stylesheet" href="assets/despesas.css?v=2">
+<link rel="stylesheet" href="assets/despesas.css?v=3">
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div>
@@ -65,10 +65,12 @@
 
 <!-- LISTA DE RELATÓRIOS -->
 <div id="t-lista" hidden>
-  <div class="acoes" style="margin:0 0 16px">
-    <p class="sub-t" style="margin:0">Meus relatórios</p>
-    <button type="button" class="btn-primary" id="b-novo"><span>Novo relatório</span><span class="dot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></button>
+  <p class="sub-t" style="margin:0 0 12px">Meus relatórios</p>
+  <div class="novos">
+    <button type="button" class="btn-primary" id="b-novo"><span>Nova viagem</span><span class="dot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></button>
+    <button type="button" class="btn-ghost" id="b-compra">+ Reembolso de compra</button>
   </div>
+  <p class="sec-d novos-d"><b>Viagem:</b> gastos de uma viagem a trabalho, com diária. <b>Reembolso de compra:</b> algo que você comprou do seu bolso para a Fuzza, fora de viagem, com a nota.</p>
   <div id="lista"></div>
   <p class="foot">Os rascunhos ficam salvos só neste aparelho até você enviar.</p>
 </div>
@@ -77,27 +79,27 @@
 <div id="t-rel" hidden>
   <button type="button" class="linkbtn" data-ir="lista"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>Meus relatórios</button>
   <form class="glass" id="f-viagem" novalidate>
-    <p class="sec-t"><span class="n">1</span>Dados da viagem</p>
+    <p class="sec-t"><span class="n">1</span><span class="so-viagem">Dados da viagem</span><span class="so-compra">Seus dados</span></p>
     <p class="sec-d">Tudo é salvo sozinho neste aparelho enquanto você digita.</p>
     <div class="grid">
       <div class="field c6"><label for="v-nome">Seu nome <span class="req">*</span></label><input id="v-nome" data-k="nome" type="text" autocomplete="name" required></div>
       <div class="field c6"><label for="v-cargo">Cargo ou setor</label><input id="v-cargo" data-k="cargo" type="text"></div>
-      <div class="field c12"><label for="v-pais">País <span class="req">*</span></label><select id="v-pais" data-k="pais"></select></div>
-      <div class="field c6"><label for="v-estado" id="v-estado-lbl">Estado <span class="req">*</span></label><select id="v-estado" data-k="estado"></select><input id="v-estado-txt" data-k="estadoTxt" type="text" placeholder="Estado ou província" hidden></div>
-      <div class="field c6"><label for="v-cidade" id="v-cidade-lbl">Cidade <span class="req">*</span></label><select id="v-cidade" data-k="cidade"></select><input id="v-cidade-txt" data-k="cidadeTxt" type="text" placeholder="Digite a cidade" hidden><p class="hint" id="v-cidade-hint"></p></div>
-      <div class="field c12"><label for="v-regiao">Região da diária <span class="req">*</span></label><select id="v-regiao" data-k="regiao"></select><p class="hint" id="v-regiao-hint"></p></div>
-      <div class="field c6"><label for="v-ida">Ida <span class="req">*</span></label><input id="v-ida" data-k="ida" type="date" required></div>
-      <div class="field c6"><label for="v-volta">Volta <span class="req">*</span></label><input id="v-volta" data-k="volta" type="date" required></div>
-      <div class="field c6"><label for="v-adiant">Adiantamento recebido</label>
+      <div class="so-viagem field c12"><label for="v-pais">País <span class="req">*</span></label><select id="v-pais" data-k="pais"></select></div>
+      <div class="so-viagem field c6"><label for="v-estado" id="v-estado-lbl">Estado <span class="req">*</span></label><select id="v-estado" data-k="estado"></select><input id="v-estado-txt" data-k="estadoTxt" type="text" placeholder="Estado ou província" hidden></div>
+      <div class="so-viagem field c6"><label for="v-cidade" id="v-cidade-lbl">Cidade <span class="req">*</span></label><select id="v-cidade" data-k="cidade"></select><input id="v-cidade-txt" data-k="cidadeTxt" type="text" placeholder="Digite a cidade" hidden><p class="hint" id="v-cidade-hint"></p></div>
+      <div class="so-viagem field c12"><label for="v-regiao">Região da diária <span class="req">*</span></label><select id="v-regiao" data-k="regiao"></select><p class="hint" id="v-regiao-hint"></p></div>
+      <div class="so-viagem field c6"><label for="v-ida">Ida <span class="req">*</span></label><input id="v-ida" data-k="ida" type="date" required></div>
+      <div class="so-viagem field c6"><label for="v-volta">Volta <span class="req">*</span></label><input id="v-volta" data-k="volta" type="date" required></div>
+      <div class="so-viagem field c6"><label for="v-adiant">Adiantamento recebido</label>
         <div class="valor-moeda"><select id="v-adiant-moeda" data-k="adiantamentoMoeda" aria-label="Moeda do adiantamento"><option value="BRL">R$</option><option value="USD">US$</option><option value="EUR">€</option></select><input id="v-adiant" data-k="adiantamento" type="text" inputmode="decimal" placeholder="0,00"></div>
         <p class="hint" id="v-adiant-hint"></p></div>
-      <div class="field c6" id="v-adiant-cot-box" hidden><label for="v-adiant-cot">Cotação: quanto vale 1 <span id="v-adiant-m">USD</span> em reais</label><input id="v-adiant-cot" data-k="adiantamentoCotacao" type="text" inputmode="decimal" placeholder="0,0000"><p class="hint" id="v-adiant-cot-hint"></p></div>
-      <div class="field c12"><label for="v-motivo">Motivo da viagem</label><textarea id="v-motivo" data-k="motivo" rows="2" style="min-height:70px"></textarea></div>
+      <div class="so-viagem field c6" id="v-adiant-cot-box" hidden><label for="v-adiant-cot">Cotação: quanto vale 1 <span id="v-adiant-m">USD</span> em reais</label><input id="v-adiant-cot" data-k="adiantamentoCotacao" type="text" inputmode="decimal" placeholder="0,0000"><p class="hint" id="v-adiant-cot-hint"></p></div>
+      <div class="field c12"><label for="v-motivo"><span class="so-viagem">Motivo da viagem</span><span class="so-compra">Para que foi a compra (opcional)</span></label><textarea id="v-motivo" data-k="motivo" rows="2" style="min-height:70px"></textarea></div>
     </div>
   </form>
 
   <div class="glass">
-    <p class="sec-t"><span class="n">2</span>Gastos por dia</p>
+    <p class="sec-t"><span class="n">2</span><span class="so-viagem">Gastos por dia</span><span class="so-compra">Compras</span></p>
     <p class="sec-d" id="dias-info">Preencha as datas de ida e volta para ver os dias.</p>
     <div id="dias"></div>
   </div>
@@ -144,9 +146,9 @@
 <form class="sheet" id="f-gasto" role="dialog" aria-modal="true" aria-labelledby="g-titulo" hidden novalidate>
   <div class="sheet-h"><p class="sec-t" id="g-titulo" style="margin:0">Novo gasto</p><button type="button" class="item-rm" id="g-fechar" aria-label="Fechar">Fechar</button></div>
   <div class="grid">
-    <div class="field c6"><label for="g-data">Dia <span class="req">*</span></label><input id="g-data" data-k="data" type="date" required></div>
-    <div class="field c6"><label for="g-cat">Tipo <span class="req">*</span></label><select id="g-cat" data-k="categoria"></select></div>
-    <div class="field c12"><label for="g-desc">Descrição</label><input id="g-desc" data-k="descricao" type="text" placeholder="Ex.: Restaurante perto do cliente"></div>
+    <div class="field c6"><label for="g-data"><span class="so-viagem">Dia</span><span class="so-compra">Data da nota</span> <span class="req">*</span></label><input id="g-data" data-k="data" type="date" required></div>
+    <div class="so-viagem field c6"><label for="g-cat">Tipo <span class="req">*</span></label><select id="g-cat" data-k="categoria"></select></div>
+    <div class="field c12"><label for="g-desc"><span class="so-viagem">Descrição</span><span class="so-compra">O que você comprou <span class="req">*</span></span></label><input id="g-desc" data-k="descricao" type="text" placeholder="Ex.: Restaurante perto do cliente"></div>
     <div class="field c4"><label for="g-moeda">Moeda <span class="req">*</span></label><select id="g-moeda" data-k="moeda"></select></div>
     <div class="field c8"><label for="g-valor">Valor <span class="req">*</span></label><input id="g-valor" data-k="valor" type="text" inputmode="decimal" placeholder="0,00" required></div>
     <div class="field c12" id="g-outra-box" hidden><label for="g-outra">Código da moeda</label><input id="g-outra" type="text" maxlength="3" autocapitalize="characters" placeholder="Ex.: BOB"></div>
@@ -172,13 +174,13 @@
   <p class="alert" id="g-msg" role="alert"></p>
   <div class="acoes">
     <button type="button" class="item-rm" id="g-excluir" hidden>Excluir gasto</button>
-    <button type="submit" class="btn-primary"><span>Salvar gasto</span><span class="dot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></span></button>
+    <button type="submit" class="btn-primary"><span id="g-salvar-txt">Salvar gasto</span><span class="dot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></span></button>
   </div>
 </form>
 
 <script src="assets/portal.js?v=1"></script>
-<script src="assets/despesas-calc.js?v=2"></script>
+<script src="assets/despesas-calc.js?v=3"></script>
 <script src="assets/despesas-locais.js?v=1"></script>
-<script src="assets/despesas.js?v=3"></script>
+<script src="assets/despesas.js?v=4"></script>
 </body>
 </html>
