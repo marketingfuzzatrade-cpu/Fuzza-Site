@@ -1,6 +1,6 @@
 // POST /api/despesas/codigo : manda um código de entrada para o e-mail do funcionário.
 import { lerJsonSeguro, erro, json, txt, esc, excedeuLimite, enviarSmtp } from '../lib/comum.mjs'
-import { modo, podeEntrar, novoCodigo, guardarCodigo } from '../lib/despesas.mjs'
+import { modo, podeEntrar, novoCodigo, guardarCodigo, precisaCodigoAcesso, codigoAcessoConfere } from '../lib/despesas.mjs'
 
 const MSG = 'Se o seu e-mail estiver liberado, o código chega em instantes. Confira também a caixa de spam.'
 
@@ -17,6 +17,10 @@ export default async (req, context) => {
     return erro(429, 'Muitos pedidos de código. Aguarde 15 minutos e tente de novo.')
   }
   if (!podeEntrar(email, md)) return json(200, { ok: true, mensagem: MSG })
+  if (precisaCodigoAcesso(email) && !codigoAcessoConfere(d.acesso)) {
+    if (await excedeuLimite(`desp-acesso:${context?.ip || 'x'}`, 8, 15)) return erro(429, 'Muitas tentativas. Aguarde 15 minutos e tente de novo.')
+    return json(403, { ok: false, campo: 'acesso', erro: 'Código da empresa errado. Confira o código que a Fuzza passou para os funcionários.' })
+  }
 
   const codigo = novoCodigo()
   await guardarCodigo(email, codigo)

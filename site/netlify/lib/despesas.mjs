@@ -40,6 +40,21 @@ export function podeEntrar(email, md) {
   return dominios.includes(dom)
 }
 
+// Código da empresa: quem entra pelo domínio (ex.: @fuzzatrade.com.br) precisa digitar o código
+// que a Fuzza passa aos funcionários (DESPESAS_CODIGO_ACESSO). Quem está na lista DESPESAS_EMAILS
+// (técnicos liberados um a um) não precisa. Sem a variável, ninguém precisa.
+export function precisaCodigoAcesso(email) {
+  if (!process.env.DESPESAS_CODIGO_ACESSO) return false
+  const lista = (process.env.DESPESAS_EMAILS || '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean)
+  return !lista.includes(email)
+}
+export const normalizarAcesso = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '')
+export function codigoAcessoConfere(v) {
+  const certo = normalizarAcesso(process.env.DESPESAS_CODIGO_ACESSO)
+  const dado = normalizarAcesso(v)
+  return !!certo && !!dado && iguaisSeguro(dado, certo)
+}
+
 // ---------- código de entrada ----------
 export function novoCodigo() {
   let c = ''

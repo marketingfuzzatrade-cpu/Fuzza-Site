@@ -39,6 +39,7 @@ O funcionário informa o e-mail e recebe um código de 8 letras e números:
 | `DESPESAS_ATIVO` | `1` abre o portal em produção. |
 | `DESPESAS_EMAILS` | Lista de e-mails liberados, separados por vírgula. Serve para técnicos com e-mail pessoal. |
 | `DESPESAS_DOMINIOS` | Domínios liberados, por exemplo `fuzzatrade.com.br`. |
+| `DESPESAS_CODIGO_ACESSO` | Código da empresa. Quem entra pelo domínio precisa digitá-lo no login (maiúsculas, espaços e hífens não importam). Quem está em `DESPESAS_EMAILS` não precisa. |
 | `DESPESAS_DESTINO` | Para onde vai o relatório. Padrão: `cobranca@fuzzatrade.com.br`. |
 | `SMTP_*` | A mesma caixa de envio do Portal do Representante. |
 

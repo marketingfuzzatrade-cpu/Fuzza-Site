@@ -118,8 +118,9 @@
     var email = $('i-email').value.trim().toLowerCase();
     if (!P.emailValido(email)) { P.marcar(fEmail, 'email', 'Informe um e-mail válido.'); P.focarPrimeiroErro(fEmail); return; }
     var b = $('b-codigo'); ocupado(b, true);
-    P.api('/api/despesas/codigo', { email: email }).then(function (r) {
+    P.api('/api/despesas/codigo', { email: email, acesso: $('i-acesso').value.trim() }).then(function (r) {
       ocupado(b, false);
+      if (!r.ok && r.campo === 'acesso') { P.marcar(fEmail, 'acesso', r.erro); P.focarPrimeiroErro(fEmail); return; }
       if (!r.ok) { aviso(r.erro || 'Não consegui mandar o código.'); return; }
       fEmail.hidden = true; fCodigo.hidden = false;
       var t = $('codigo-teste');
