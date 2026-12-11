@@ -69,3 +69,8 @@ input.codigo{font-size:22px!important;letter-spacing:0.25em;text-transform:upper
 #v-estado-txt,#v-cidade-txt{margin-top:0}
 #v-cidade+#v-cidade-txt:not([hidden]){margin-top:8px}
 #g-msg{margin:12px 0 0}
+
+/* reembolso de compra (fora de viagem) */
+.novos{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.novos-d{margin:10px 0 16px}
+body:not(.modo-compra) .so-compra,body.modo-compra .so-viagem{display:none!important}

@@ -82,6 +82,10 @@
     salvarTimer = setTimeout(function () { if (atual) salvarRel(atual).catch(function () { aviso('Não consegui salvar no aparelho. Confira se há espaço livre.'); }); }, 350);
   }
 
+  // Reembolso de compra: algo comprado do próprio bolso, fora de viagem (sem diária nem adiantamento).
+  function ehCompra(rel) { return !!rel && rel.tipo === 'compra'; }
+  function tituloRel() { return atual && ehCompra(atual) ? 'Reembolso de compra' : (atual && atual.destino ? atual.destino : 'Novo relatório'); }
+
   // ---------- telas ----------
   var TELAS = ['carregando', 'fechado', 'entrar', 'lista', 'rel', 'revisar', 'enviado'];
   function tela(qual) {
@@ -89,7 +93,8 @@
     var dentro = ['lista', 'rel', 'revisar', 'enviado'].indexOf(qual) > -1;
     $('topo-sessao').hidden = !dentro;
     $('sub').hidden = qual !== 'entrar' && qual !== 'lista';
-    $('titulo').textContent = qual === 'rel' || qual === 'revisar' ? (atual && atual.destino ? atual.destino : 'Novo relatório') : 'Relatório de Despesas';
+    document.body.classList.toggle('modo-compra', !!(atual && ehCompra(atual)) && qual !== 'lista');
+    $('titulo').textContent = qual === 'rel' || qual === 'revisar' ? tituloRel() : 'Relatório de Despesas';
     aviso('');
     window.scrollTo(0, 0);
   }
@@ -159,12 +164,16 @@
     atual = null;
     meus().then(function (l) {
       var box = $('lista');
-      if (!l.length) { box.innerHTML = '<div class="vazio">Nenhum relatório ainda. Toque em <b>Novo relatório</b> para começar.</div>'; }
+      if (!l.length) { box.innerHTML = '<div class="vazio">Nenhum relatório ainda. Toque em <b>Nova viagem</b> ou em <b>Reembolso de compra</b> para começar.</div>'; }
       else {
         box.innerHTML = l.map(function (r) {
           var c = C.calcular(r), env = r.status === 'enviado';
-          var datas = r.ida ? P.fmt.data(r.ida) + (r.volta ? ' a ' + P.fmt.data(r.volta) : '') : 'sem datas';
-          return '<button type="button" class="rel-card" data-id="' + esc(r.id) + '"><span><b>' + esc(r.destino || 'Sem destino') + '</b><small>' + esc(datas) + ' · ' + r.gastos.length + ' gasto' + (r.gastos.length === 1 ? '' : 's') + '</small>' +
+          var compra = ehCompra(r);
+          var dtsC = r.gastos.map(function (g) { return g.data; }).filter(Boolean).sort();
+          var datas = compra ? (dtsC.length ? P.fmt.data(dtsC[0]) + (dtsC[dtsC.length - 1] !== dtsC[0] ? ' a ' + P.fmt.data(dtsC[dtsC.length - 1]) : '') : 'sem compras')
+            : r.ida ? P.fmt.data(r.ida) + (r.volta ? ' a ' + P.fmt.data(r.volta) : '') : 'sem datas';
+          var nomeR = compra ? 'Reembolso de compra' : (r.destino || 'Sem destino');
+          return '<button type="button" class="rel-card" data-id="' + esc(r.id) + '"><span><b>' + esc(nomeR) + '</b><small>' + esc(datas) + ' · ' + r.gastos.length + (compra ? ' compra' : ' gasto') + (r.gastos.length === 1 ? '' : 's') + '</small>' +
             '<span class="tag' + (env ? ' ok' : '') + '">' + (env ? 'Enviado em ' + new Date(r.enviadoEm).toLocaleDateString('pt-BR') : (r.envio && r.envio.ok && r.envio.ok.length ? 'Envio pela metade' : 'Rascunho')) + '</span></span>' +
             '<span class="v">' + brl(c.totalGastos) + '</span></button>';
         }).join('');
@@ -173,14 +182,17 @@
       tela('lista');
     }).catch(function () { tela('lista'); aviso('Este navegador não deixou salvar dados no aparelho. Tente outro navegador ou saia do modo anônimo.'); });
   }
-  $('b-novo').addEventListener('click', function () {
+  function novoRel(tipo) {
     var d = new Date(), ymd = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
     meus().then(function (l) {
       var anterior = l[0] || {};
-      var rel = { id: 'D' + ymd + '-' + novoId(''), dono: sessao.email, criado: Date.now(), nome: anterior.nome || '', cargo: anterior.cargo || '', destino: '', pais: 'BR', estado: '', cidade: '', regiao: 'BR', ida: '', volta: '', adiantamento: 0, adiantamentoMoeda: 'BRL', adiantamentoCotacao: 0, motivo: '', obs: '', pernoite: {}, dolar: {}, gastos: [], status: 'rascunho' };
+      var compra = tipo === 'compra';
+      var rel = { id: (compra ? 'R' : 'D') + ymd + '-' + novoId(''), tipo: compra ? 'compra' : 'viagem', dono: sessao.email, criado: Date.now(), nome: anterior.nome || '', cargo: anterior.cargo || '', destino: '', pais: compra ? '' : 'BR', estado: '', cidade: '', regiao: 'BR', ida: '', volta: '', adiantamento: 0, adiantamentoMoeda: 'BRL', adiantamentoCotacao: 0, motivo: '', obs: '', pernoite: {}, dolar: {}, gastos: [], status: 'rascunho' };
       return salvarRel(rel).then(function () { abrirRel(rel.id); });
     });
-  });
+  }
+  $('b-novo').addEventListener('click', function () { novoRel('viagem'); });
+  $('b-compra').addEventListener('click', function () { novoRel('compra'); });
 
   // ---------- relatório ----------
   var fV = $('f-viagem');
@@ -317,9 +329,9 @@
       mostrarAdiant(false);
       $('v-motivo').value = rel.motivo || ''; $('v-obs').value = rel.obs || '';
       hintRegiao(); P.limpar(fV);
-      tela('rel'); desenhar(); buscarDolar();
-      if (!rel.adiantamentoCotacao) buscarCotAdiant();
-      cid.then(function () { if (atual === rel) { lerViagem(); $('titulo').textContent = atual.destino || 'Novo relatório'; } });
+      tela('rel'); desenhar();
+      if (!ehCompra(rel)) { buscarDolar(); if (!rel.adiantamentoCotacao) buscarCotAdiant(); }
+      cid.then(function () { if (atual === rel) { lerViagem(); $('titulo').textContent = tituloRel(); } });
     });
   }
 
@@ -336,6 +348,7 @@
     atual.adiantamento = lerNumero($('v-adiant').value);
     atual.adiantamentoCotacao = adMoeda.value === 'BRL' ? 0 : lerNumero($('v-adiant-cot').value);
     atual.motivo = $('v-motivo').value.trim(); atual.obs = $('v-obs').value.trim();
+    if (ehCompra(atual)) { atual.pais = ''; atual.estado = ''; atual.cidade = ''; atual.destino = ''; atual.ida = ''; atual.volta = ''; atual.adiantamento = 0; atual.adiantamentoMoeda = 'BRL'; atual.adiantamentoCotacao = 0; }
   }
   fV.addEventListener('input', function () { lerViagem(); atualizarHintAdiant(); salvarDepois(); desenhar(); });
   fV.addEventListener('change', function (e) {
@@ -344,14 +357,32 @@
     if (k === 'ida' || k === 'volta' || k === 'regiao' || k === 'pais') buscarDolar();
     if (k === 'ida') buscarCotAdiant();
     if (k === 'ida' && atual.ida && (!atual.volta || atual.volta < atual.ida)) { $('v-volta').value = atual.ida; lerViagem(); }
-    $('titulo').textContent = atual.destino || 'Novo relatório';
+    $('titulo').textContent = tituloRel();
   });
   $('v-adiant').addEventListener('blur', function () { var n = lerNumero(this.value); this.value = n ? dec(n) : ''; });
   $('v-obs').addEventListener('input', function () { lerViagem(); salvarDepois(); });
 
+  function linhaGasto(g) {
+    var cat = C.CAT[g.categoria] ? C.CAT[g.categoria].nome : g.categoria;
+    var foto = g.thumb ? '<img src="' + g.thumb + '" alt="">' : (g.temFoto ? '<span class="sem-foto" style="color:#a9afc2">PDF</span>' : '<span class="sem-foto">sem<br>recibo</span>');
+    var orig = g.moeda === 'BRL' ? '' : '<small>' + esc(g.moeda) + ' ' + dec(g.valor) + '</small>';
+    var titulo = ehCompra(atual) ? (g.descricao || cat) : cat;
+    var sub = ehCompra(atual) ? P.fmt.data(g.data) : (g.descricao || '');
+    return '<button type="button" class="gasto" data-g="' + esc(g.id) + '">' + foto + '<span class="t">' + esc(titulo) + '<small>' + esc(sub) + '</small></span><span class="v">' + brl(C.valorBrl(g)) + orig + '</span></button>';
+  }
+  function desenharCompra(c) {
+    var lista = atual.gastos.slice().sort(function (a, b) { return a.data < b.data ? -1 : a.data > b.data ? 1 : 0; });
+    $('dias-info').textContent = lista.length ? 'Toque numa compra para corrigir.' : 'Lance cada nota fiscal ou recibo separado: tire a foto da nota e informe o valor.';
+    var dias = $('dias');
+    dias.innerHTML = '<div class="dia">' + lista.map(linhaGasto).join('') + '<button type="button" class="btn-ghost add-gasto" data-add="">+ Adicionar compra</button></div>';
+    dias.querySelector('[data-add]').addEventListener('click', function () { abrirGasto(null, ''); });
+    dias.querySelectorAll('[data-g]').forEach(function (b) { b.addEventListener('click', function () { abrirGasto(b.getAttribute('data-g')); }); });
+    $('resumo').innerHTML = resumoHtml(c);
+  }
   function desenhar() {
     if (!atual) return;
     var c = C.calcular(atual), reg = c.regiao;
+    if (ehCompra(atual)) { desenharCompra(c); return; }
     var dias = $('dias');
     $('dias-info').textContent = c.dias.length ? 'Toque num gasto para corrigir. A barra mostra quanto da diária de refeição (almoço + janta) já foi usado no dia.' : 'Preencha as datas de ida e volta para ver os dias.';
     var porData = {};
@@ -365,12 +396,7 @@
         ? '<div class="medidor" aria-hidden="true"><i class="' + classe + '" style="width:' + pct.toFixed(1) + '%"></i></div><div class="medidor-t"><span>Refeições: ' + fmtL(usado) + ' de ' + fmtL(reg.limite) + '</span>' +
           (d.excessoBrl > 0 ? '<span class="passou">Passou ' + fmtL(d.excessoMoeda) + (reg.moeda !== 'BRL' ? ' (' + brl(d.excessoBrl) + ')' : '') + '</span>' : (reg.moeda !== 'BRL' && d.refeicoesBrl > 0 && !d.dolar ? '<span class="passou">Falta a cotação do dólar</span>' : '<span></span>')) + '</div>'
         : '<div class="medidor-t"><span>Dia sem pernoite: a diária não vale.</span><span></span></div>';
-      var lista = (porData[d.dia] || []).map(function (g) {
-        var cat = C.CAT[g.categoria] ? C.CAT[g.categoria].nome : g.categoria;
-        var foto = g.thumb ? '<img src="' + g.thumb + '" alt="">' : (g.temFoto ? '<span class="sem-foto" style="color:#a9afc2">PDF</span>' : '<span class="sem-foto">sem<br>recibo</span>');
-        var orig = g.moeda === 'BRL' ? '' : '<small>' + esc(g.moeda) + ' ' + dec(g.valor) + '</small>';
-        return '<button type="button" class="gasto" data-g="' + esc(g.id) + '">' + foto + '<span class="t">' + esc(cat) + '<small>' + esc(g.descricao || '') + '</small></span><span class="v">' + brl(C.valorBrl(g)) + orig + '</span></button>';
-      }).join('');
+      var lista = (porData[d.dia] || []).map(linhaGasto).join('');
       var dentro = atual.ida && atual.volta && d.dia >= atual.ida && d.dia <= atual.volta;
       return '<div class="dia"><div class="dia-h"><b>' + esc(nomeDia(d.dia)) + (dentro ? '' : ' (fora das datas)') + '</b>' +
         '<label class="check"><input type="checkbox" data-pernoite="' + d.dia + '"' + (d.pernoite ? ' checked' : '') + '><span>Pernoite</span></label></div>' +
@@ -385,6 +411,7 @@
   }
 
   function resumoHtml(c) {
+    if (ehCompra(atual)) return '<ul class="linhas"><li class="forte"><span>Valor a receber</span><span>' + brl(c.aReceber) + '</span></li></ul>';
     var rec = c.aReceber >= 0 ? '<li class="forte"><span>Valor a receber</span><span>' + brl(c.aReceber) + '</span></li>' : '<li class="forte ruim"><span>Valor a devolver</span><span>' + brl(-c.aReceber) + '</span></li>';
     return '<ul class="linhas"><li><span>Total dos gastos</span><span>' + brl(c.totalGastos) + '</span></li><li><span>Adiantamento' + (c.adiantamentoMoeda !== 'BRL' && c.adiantamentoOriginal ? ' <small>(' + (c.adiantamentoMoeda === 'USD' ? 'US$ ' : '€ ') + dec(c.adiantamentoOriginal) + (c.adiantamentoCotacao ? ' × ' + dec(c.adiantamentoCotacao, 4) : ', falta a cotação') + ')</small>' : '') + '</span><span>− ' + brl(c.adiantamento) + '</span></li>' + rec +
       '<li class="' + (c.diferencaDiaria > 0 ? 'ruim' : '') + '"><span>Diferença de diária (desconto no salário)</span><span>' + brl(c.diferencaDiaria) + '</span></li></ul>';
@@ -493,12 +520,16 @@
     var g = id ? atual.gastos.find(function (x) { return x.id === id; }) : null;
     gastoAberto = g; fotoNova = null; fotoRemovida = false;
     P.limpar(fG); avisoG('');
-    $('g-titulo').textContent = g ? 'Corrigir gasto' : 'Novo gasto';
+    var compra = ehCompra(atual);
+    $('g-titulo').textContent = compra ? (g ? 'Corrigir compra' : 'Nova compra') : (g ? 'Corrigir gasto' : 'Novo gasto');
+    $('g-salvar-txt').textContent = compra ? 'Salvar compra' : 'Salvar gasto';
+    $('g-excluir').textContent = compra ? 'Excluir compra' : 'Excluir gasto';
+    $('g-desc').placeholder = compra ? 'Ex.: Cabo de rede para a sala de reunião' : 'Ex.: Restaurante perto do cliente';
     $('g-excluir').hidden = !g;
     $('g-data').value = g ? g.data : (dia || atual.ida || hoje());
-    $('g-cat').value = g ? g.categoria : 'almoco';
+    $('g-cat').value = g ? g.categoria : (compra ? 'outros' : 'almoco');
     $('g-desc').value = g ? g.descricao : '';
-    var padrao = atual.regiao === 'BR' ? 'BRL' : 'USD';
+    var padrao = compra || atual.regiao === 'BR' ? 'BRL' : 'USD';
     var m = g ? g.moeda : (atual.ultimaMoeda || padrao);
     var conhecida = MOEDAS.some(function (x) { return x[0] === m; });
     $('g-moeda').value = conhecida ? m : 'OUTRA'; $('g-outra').value = conhecida ? '' : m;
@@ -568,6 +599,10 @@
       moeda: m, valor: lerNumero($('g-valor').value), cotacao: m === 'BRL' ? 1 : lerNumero($('g-cot').value),
       semComprovante: $('g-sem').checked ? $('g-sem-motivo').value.trim() : ''
     };
+    if (ehCompra(atual)) {
+      g.categoria = 'outros';
+      if (!g.descricao) ok = !P.marcar(fG, 'descricao', 'Diga o que você comprou.') && ok;
+    }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(g.data)) ok = !P.marcar(fG, 'data', 'Escolha o dia.') && ok;
     if (!(g.valor > 0)) ok = !P.marcar(fG, 'valor', 'Informe o valor.') && ok;
     if (!/^[A-Z]{3}$/.test(m)) { avisoG('Informe o código da moeda com 3 letras (ex.: BOB).'); ok = false; }
@@ -614,6 +649,10 @@
   function pendencias(rel) {
     var p = [];
     if (!rel.nome) p.push('Informe o seu nome.');
+    if (ehCompra(rel)) {
+      if (!rel.gastos.length) p.push('Lance pelo menos uma compra.');
+      return p;
+    }
     if (!rel.pais) p.push('Escolha o país.');
     else if (L.ESTADOS[rel.pais] && !rel.estado) p.push('Escolha o estado.');
     if (!rel.cidade) p.push('Informe a cidade.');
@@ -631,8 +670,10 @@
     var semRecibo = atual.gastos.filter(function (g) { return !g.temFoto; }).length;
     var fotos = atual.gastos.filter(function (g) { return g.temFoto; }).length;
     $('revisao').innerHTML =
-      '<dl class="perfil" style="margin-bottom:18px"><div><dt>Funcionário</dt><dd>' + esc(atual.nome || '—') + '</dd></div><div><dt>Destino</dt><dd>' + esc(atual.destino || '—') + '</dd></div>' +
-      '<div><dt>Viagem</dt><dd>' + esc(P.fmt.data(atual.ida)) + ' a ' + esc(P.fmt.data(atual.volta)) + '</dd></div><div><dt>Gastos</dt><dd>' + atual.gastos.length + ' (' + fotos + ' com comprovante' + (semRecibo ? ', ' + semRecibo + ' sem' : '') + ')</dd></div></dl>' +
+      '<dl class="perfil" style="margin-bottom:18px"><div><dt>Funcionário</dt><dd>' + esc(atual.nome || '—') + '</dd></div>' +
+      (ehCompra(atual) ? '<div><dt>Tipo</dt><dd>Reembolso de compra</dd></div>'
+        : '<div><dt>Destino</dt><dd>' + esc(atual.destino || '—') + '</dd></div><div><dt>Viagem</dt><dd>' + esc(P.fmt.data(atual.ida)) + ' a ' + esc(P.fmt.data(atual.volta)) + '</dd></div>') +
+      '<div><dt>' + (ehCompra(atual) ? 'Compras' : 'Gastos') + '</dt><dd>' + atual.gastos.length + ' (' + fotos + ' com comprovante' + (semRecibo ? ', ' + semRecibo + ' sem' : '') + ')</dd></div></dl>' +
       resumoHtml(c) +
       '<p class="sec-d" style="margin:16px 0 18px">Vai para <b>' + esc(sessao.destino || 'o financeiro') + '</b>, com cópia para <b>' + esc(sessao.email) + '</b>. Os comprovantes vão em anexo, numerados.</p>' +
       (p.length ? '<div class="pend">Antes de enviar:<ul>' + p.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '');
@@ -659,7 +700,7 @@
   }
   function dadosEnvio(rel) {
     return JSON.stringify({
-      id: rel.id, nome: rel.nome, cargo: rel.cargo, destino: rel.destino, pais: rel.pais || '', estado: rel.estado || '', cidade: rel.cidade || '', regiao: rel.regiao, ida: rel.ida, volta: rel.volta,
+      id: rel.id, tipo: ehCompra(rel) ? 'compra' : 'viagem', nome: rel.nome, cargo: rel.cargo, destino: rel.destino, pais: rel.pais || '', estado: rel.estado || '', cidade: rel.cidade || '', regiao: rel.regiao, ida: rel.ida, volta: rel.volta,
       motivo: rel.motivo, obs: rel.obs, adiantamento: rel.adiantamento, adiantamentoMoeda: rel.adiantamentoMoeda || 'BRL', adiantamentoCotacao: rel.adiantamentoCotacao || 0, pernoite: rel.pernoite, dolar: rel.dolar,
       gastos: rel.gastos.map(function (g) { return { id: g.id, data: g.data, categoria: g.categoria, descricao: g.descricao, moeda: g.moeda, valor: g.valor, cotacao: g.cotacao, comprovante: !!g.temFoto, semComprovante: g.semComprovante || '' }; })
     });

@@ -31,6 +31,7 @@ function tipoArquivo(buf) {
 function lerRelatorio(d) {
   const rel = {
     id: txt(d.id, 40).replace(/[^A-Za-z0-9-]/g, ''),
+    tipo: d.tipo === 'compra' ? 'compra' : 'viagem',
     nome: txt(d.nome, 120),
     cargo: txt(d.cargo, 80),
     destino: txt(d.destino, 160),
@@ -71,6 +72,11 @@ function lerRelatorio(d) {
       semComprovante: txt(g.semComprovante, 200)
     })
   }
+  // Reembolso de compra: fora de viagem, sem destino, datas, diária nem adiantamento.
+  if (rel.tipo === 'compra') {
+    Object.assign(rel, { destino: '', pais: '', estado: '', cidade: '', ida: '', volta: '', adiantamento: 0, adiantamentoMoeda: 'BRL', adiantamentoCotacao: 0, pernoite: {}, dolar: {} })
+    for (const g of rel.gastos) g.categoria = 'outros'
+  }
   // Ordem fixa (data, depois a ordem de lançamento), para os números dos comprovantes baterem em todas as partes.
   rel.gastos = rel.gastos.map((g, i) => ({ ...g, _i: i })).sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : a._i - b._i))
   rel.gastos.forEach((g, i) => { g.n = i + 1; delete g._i })
@@ -81,11 +87,17 @@ function erros(rel) {
   const e = {}
   if (!rel.id) e.id = 'Relatório sem número.'
   if (!rel.nome) e.nome = 'Informe o seu nome.'
-  if (!rel.destino) e.destino = 'Informe o destino.'
-  if (rel.adiantamentoMoeda !== 'BRL' && rel.adiantamento > 0 && !(rel.adiantamentoCotacao > 0)) e.adiantamento = 'Falta a cotação do adiantamento.'
-  if (!rel.ida || !rel.volta || rel.volta < rel.ida) e.datas = 'Confira as datas de ida e volta.'
-  if (!rel.gastos.length) e.gastos = 'O relatório não tem gastos.'
+  if (rel.tipo === 'compra') {
+    if (!rel.gastos.length) e.gastos = 'O reembolso não tem compras.'
+  } else {
+    if (!rel.destino) e.destino = 'Informe o destino.'
+    if (rel.adiantamentoMoeda !== 'BRL' && rel.adiantamento > 0 && !(rel.adiantamentoCotacao > 0)) e.adiantamento = 'Falta a cotação do adiantamento.'
+    if (!rel.ida || !rel.volta || rel.volta < rel.ida) e.datas = 'Confira as datas de ida e volta.'
+    if (!rel.gastos.length) e.gastos = 'O relatório não tem gastos.'
+  }
   for (const g of rel.gastos) {
+    if (!ISO.test(g.data || '')) { e.gastos = 'Há um gasto sem data.'; break }
+    if (rel.tipo === 'compra' && !g.descricao) { e.gastos = 'Há uma compra sem descrição.'; break }
     if (!(g.valor > 0)) { e.gastos = 'Há um gasto sem valor.'; break }
     if (g.moeda !== 'BRL' && !(g.cotacao > 0)) { e.gastos = 'Há um gasto em outra moeda sem a cotação.'; break }
     if (!g.comprovante && !g.semComprovante) { e.gastos = 'Há um gasto sem comprovante e sem explicação.'; break }
@@ -98,7 +110,7 @@ const nomePais = (c) => { try { return new Intl.DisplayNames(['pt-BR'], { type: 
 const adiantOrig = (c) => c.adiantamentoMoeda === 'BRL' || !c.adiantamentoOriginal ? '' : `${c.adiantamentoMoeda === 'USD' ? 'US$' : '€'} ${dec(c.adiantamentoOriginal)} × ${dec(c.adiantamentoCotacao, 4)}`
 const nomeCat = (id) => (C.CAT[id] ? C.CAT[id].nome : id)
 const pad = (n) => String(n).padStart(2, '0')
-const nomeComprovante = (g, ext) => `${pad(g.n)}_${g.data}_${g.categoria}.${ext}`
+const nomeComprovante = (g, ext, compra) => `${pad(g.n)}_${g.data}_${compra ? 'nota' : g.categoria}.${ext}`
 
 function htmlRelatorio(rel, calc, email, quando) {
   const reg = calc.regiao
@@ -156,6 +168,47 @@ ${rel.obs ? `<h2 style="font-size:16px;margin:18px 0 8px">Observações</h2><p>$
 </div></body></html>`
 }
 
+// Período das notas de um reembolso de compra: "05/12/2026" ou "02/12/2026 a 09/12/2026".
+function periodoCompras(rel) {
+  const d = rel.gastos.map((g) => g.data).filter(Boolean).sort()
+  if (!d.length) return ''
+  return d[0] === d[d.length - 1] ? fmtData(d[0]) : `${fmtData(d[0])} a ${fmtData(d[d.length - 1])}`
+}
+
+function htmlCompra(rel, calc, email, quando) {
+  const td = 'style="padding:6px 8px;border-bottom:1px solid #e3e5ec;vertical-align:top"'
+  const tdr = 'style="padding:6px 8px;border-bottom:1px solid #e3e5ec;text-align:right;white-space:nowrap;vertical-align:top"'
+  const th = 'style="padding:6px 8px;background:#13162a;color:#fff;text-align:left;font-weight:600"'
+  const linhas = rel.gastos.map((g) => {
+    const orig = g.moeda === 'BRL' ? '' : `${g.moeda} ${dec(g.valor)} × ${dec(g.cotacao, 4)}`
+    const comp = g.comprovante ? `nº ${pad(g.n)}` : `<span style="color:#b42318">sem comprovante: ${esc(g.semComprovante)}</span>`
+    return `<tr><td ${td}>${pad(g.n)}</td><td ${td}>${esc(fmtData(g.data))}</td><td ${td}>${esc(g.descricao)}</td><td ${tdr}>${esc(orig)}</td><td ${tdr}><b>${brl(C.valorBrl(g))}</b></td><td ${td}>${comp}</td></tr>`
+  }).join('')
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Reembolso de compra ${esc(rel.id)}</title></head>
+<body style="margin:0;padding:16px;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#13162a;background:#fff">
+<div style="max-width:860px;margin:0 auto">
+<p style="margin:0 0 4px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#8a6d00">Fuzza Trade | Reembolso de compra</p>
+<h1 style="margin:0 0 12px;font-size:22px">${esc(rel.nome)} · Reembolso de compra</h1>
+<table style="border-collapse:collapse;margin:0 0 16px;font-size:14px">
+<tr><td style="padding:2px 16px 2px 0;color:#5b6275">Pedido</td><td><b>${esc(rel.id)}</b></td></tr>
+<tr><td style="padding:2px 16px 2px 0;color:#5b6275">Funcionário</td><td>${esc(rel.nome)}${rel.cargo ? ` (${esc(rel.cargo)})` : ''} · ${esc(email)}</td></tr>
+<tr><td style="padding:2px 16px 2px 0;color:#5b6275">Data das notas</td><td>${esc(periodoCompras(rel))}</td></tr>
+${rel.motivo ? `<tr><td style="padding:2px 16px 2px 0;color:#5b6275;vertical-align:top">Para que foi</td><td>${esc(rel.motivo).replace(/\n/g, '<br>')}</td></tr>` : ''}
+<tr><td style="padding:2px 16px 2px 0;color:#5b6275">Enviado em</td><td>${esc(quando)}</td></tr>
+</table>
+<table style="border-collapse:collapse;width:100%;margin:0 0 18px;background:#f4f6fb;border-radius:8px">
+<tr><td style="padding:10px 12px">Valor a reembolsar<br><b style="font-size:18px">${brl(calc.aReceber)}</b></td></tr>
+</table>
+<h2 style="font-size:16px;margin:18px 0 8px">Compras</h2>
+<table style="border-collapse:collapse;width:100%;font-size:13px">
+<tr><th ${th}>Nº</th><th ${th}>Data</th><th ${th}>O que foi comprado</th><th ${th}>Moeda original</th><th ${th}>Valor (R$)</th><th ${th}>Comprovante</th></tr>
+${linhas}
+</table>
+${rel.obs ? `<h2 style="font-size:16px;margin:18px 0 8px">Observações</h2><p>${esc(rel.obs).replace(/\n/g, '<br>')}</p>` : ''}
+<p style="margin:20px 0 0;font-size:12px;color:#5b6275">Compra feita pelo funcionário com dinheiro próprio, fora de viagem. As notas vão anexadas com o mesmo número da tabela.</p>
+</div></body></html>`
+}
+
 function csvRelatorio(rel, calc) {
   const q = (s) => `"${String(s ?? '').replace(/"/g, '""')}"`
   const linhas = [['Nº', 'Data', 'Categoria', 'Descrição', 'Moeda', 'Valor original', 'Cotação (R$)', 'Valor (R$)', 'Comprovante'].map(q).join(';')]
@@ -164,9 +217,9 @@ function csvRelatorio(rel, calc) {
   }
   linhas.push('')
   linhas.push([q('Total dos gastos'), q(dec(calc.totalGastos))].join(';'))
-  linhas.push([q('Adiantamento'), q(dec(calc.adiantamento)), q(adiantOrig(calc))].join(';'))
+  if (rel.tipo !== 'compra') linhas.push([q('Adiantamento'), q(dec(calc.adiantamento)), q(adiantOrig(calc))].join(';'))
   linhas.push([q('Valor a receber'), q(dec(calc.aReceber))].join(';'))
-  linhas.push([q('Diferença de diária'), q(dec(calc.diferencaDiaria))].join(';'))
+  if (rel.tipo !== 'compra') linhas.push([q('Diferença de diária'), q(dec(calc.diferencaDiaria))].join(';'))
   return '﻿' + linhas.join('\r\n')
 }
 
@@ -212,28 +265,33 @@ export default async (req, context) => {
     const buf = Buffer.from(await valor.arrayBuffer())
     const tipo = tipoArquivo(buf)
     if (!tipo) return erro(415, `O comprovante nº ${pad(g.n)} não é foto (JPG/PNG) nem PDF.`)
-    anexos.push({ filename: nomeComprovante(g, tipo.ext), content: buf, contentType: tipo.mime })
+    anexos.push({ filename: nomeComprovante(g, tipo.ext, rel.tipo === 'compra'), content: buf, contentType: tipo.mime })
   }
   anexos.sort((a, b) => (a.filename < b.filename ? -1 : 1))
 
   const quando = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })
   const sufixo = partes > 1 ? ` (parte ${parte} de ${partes})` : ''
   const teste = md === 'teste' ? '[TESTE] ' : ''
-  const assunto = `${teste}Relatório de despesas ${rel.id} | ${rel.nome} | ${rel.destino} | ${fmtData(rel.ida)} a ${fmtData(rel.volta)}${sufixo}`
+  const compra = rel.tipo === 'compra'
+  const assunto = compra
+    ? `${teste}Reembolso de compra ${rel.id} | ${rel.nome} | ${periodoCompras(rel)} | ${brl(calc.aReceber)}${sufixo}`
+    : `${teste}Relatório de despesas ${rel.id} | ${rel.nome} | ${rel.destino} | ${fmtData(rel.ida)} a ${fmtData(rel.volta)}${sufixo}`
 
   let html, texto
   if (parte === 1) {
-    html = htmlRelatorio(rel, calc, f.email, quando)
-    texto = `Relatório de despesas ${rel.id}\n${rel.nome} (${f.email})\n${rel.destino}, ${fmtData(rel.ida)} a ${fmtData(rel.volta)}\nTotal dos gastos: ${brl(calc.totalGastos)}\nAdiantamento: ${brl(calc.adiantamento)}\nValor a receber: ${brl(calc.aReceber)}\nDiferença de diária: ${brl(calc.diferencaDiaria)}\n\nO relatório completo está no anexo .html e na planilha .csv.`
-    const base = `relatorio-${rel.id}`
+    html = compra ? htmlCompra(rel, calc, f.email, quando) : htmlRelatorio(rel, calc, f.email, quando)
+    texto = compra
+      ? `Reembolso de compra ${rel.id}\n${rel.nome} (${f.email})\nData das notas: ${periodoCompras(rel)}\nValor a reembolsar: ${brl(calc.aReceber)}\n\nO pedido completo está no anexo .html e na planilha .csv.`
+      : `Relatório de despesas ${rel.id}\n${rel.nome} (${f.email})\n${rel.destino}, ${fmtData(rel.ida)} a ${fmtData(rel.volta)}\nTotal dos gastos: ${brl(calc.totalGastos)}\nAdiantamento: ${brl(calc.adiantamento)}\nValor a receber: ${brl(calc.aReceber)}\nDiferença de diária: ${brl(calc.diferencaDiaria)}\n\nO relatório completo está no anexo .html e na planilha .csv.`
+    const base = `${compra ? 'reembolso' : 'relatorio'}-${rel.id}`
     anexos.unshift(
       { filename: `${base}.html`, content: Buffer.from(html, 'utf8'), contentType: 'text/html; charset=utf-8' },
       { filename: `${base}.csv`, content: Buffer.from(csvRelatorio(rel, calc), 'utf8'), contentType: 'text/csv; charset=utf-8' }
     )
   } else {
     const nomes = anexos.map((a) => a.filename)
-    html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#13162a"><p>Continuação do relatório de despesas <b>${esc(rel.id)}</b> (${esc(rel.nome)}, ${esc(rel.destino)}).</p><p>Comprovantes desta parte:<br>${nomes.map(esc).join('<br>')}</p></div>`
-    texto = `Continuação do relatório de despesas ${rel.id} (${rel.nome}, ${rel.destino}).\nComprovantes desta parte:\n${nomes.join('\n')}`
+    html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#13162a"><p>Continuação do ${compra ? 'reembolso de compra' : 'relatório de despesas'} <b>${esc(rel.id)}</b> (${esc([rel.nome, rel.destino].filter(Boolean).join(', '))}).</p><p>Comprovantes desta parte:<br>${nomes.map(esc).join('<br>')}</p></div>`
+    texto = `Continuação do ${compra ? 'reembolso de compra' : 'relatório de despesas'} ${rel.id} (${[rel.nome, rel.destino].filter(Boolean).join(', ')}).\nComprovantes desta parte:\n${nomes.join('\n')}`
   }
 
   const para = destino()
