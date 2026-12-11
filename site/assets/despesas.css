@@ -1,0 +1,65 @@
+/* Portal de Despesas | complementos do portal.css */
+.notice.teste{margin-top:24px}
+input.codigo{font-size:22px!important;letter-spacing:0.25em;text-transform:uppercase;font-weight:700;text-align:center}
+.codigo-mostra{font-size:24px;font-weight:700;letter-spacing:0.2em;color:#fbbf26}
+
+/* lista de relatórios */
+.rel-card{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;text-align:left;margin:0 0 12px;padding:18px 20px;border-radius:16px;border:1px solid rgba(255,255,255,0.12);background:rgba(10,10,14,0.55);color:#EFEFEF;font-family:inherit;font-size:15px;cursor:pointer}
+@media (hover:hover) and (pointer:fine){.rel-card:hover{border-color:#fbbf26}}
+.rel-card:focus-visible{outline:2px solid #fbbf26;outline-offset:2px}
+.rel-card b{display:block;font-size:16px;font-weight:600}
+.rel-card small{display:block;color:#a9afc2;font-size:13px}
+.rel-card .v{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;background:rgba(251,191,38,0.14);color:#fbbf26}
+.tag.ok{background:rgba(120,220,160,0.14);color:#9ee6b9}
+.vazio{padding:28px;text-align:center;color:#a9afc2;border:1px dashed rgba(255,255,255,0.18);border-radius:16px}
+
+/* dias */
+.dia{border-radius:16px;border:1px solid rgba(255,255,255,0.12);background:rgba(10,10,14,0.45);padding:16px;margin-bottom:14px}
+.dia-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dia-h b{font-size:15px;font-weight:600;text-transform:capitalize}
+.dia-h .check{min-height:36px;padding:4px 0;font-size:14px}
+.medidor{margin:10px 0 4px;height:8px;border-radius:99px;background:rgba(255,255,255,0.1);overflow:hidden}
+.medidor i{display:block;height:100%;border-radius:99px;background:#9ee6b9;transition:width 200ms ease}
+.medidor i.alto{background:#fbbf26}
+.medidor i.passou{background:#ff9b9b}
+.medidor-t{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#a9afc2;font-variant-numeric:tabular-nums}
+.medidor-t .passou{color:#ff9b9b;font-weight:600}
+.gasto{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);color:#EFEFEF;font-family:inherit;font-size:14px;text-align:left;cursor:pointer}
+@media (hover:hover) and (pointer:fine){.gasto:hover{border-color:rgba(251,191,38,0.6)}}
+.gasto:focus-visible{outline:2px solid #fbbf26}
+.gasto img,.gasto .sem-foto{flex:none;width:44px;height:44px;border-radius:8px;object-fit:cover;background:rgba(255,255,255,0.06)}
+.gasto .sem-foto{display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#ff9b9b;text-align:center;line-height:1.1}
+.gasto .t{flex:1;min-width:0}
+.gasto .t small{display:block;color:#a9afc2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gasto .v{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.gasto .v small{display:block;font-weight:400;color:#a9afc2;font-size:12px}
+.add-gasto{margin-top:10px;width:100%}
+
+/* resumo */
+.linhas{margin:0;padding:0;list-style:none}
+.linhas li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.08);font-size:15px}
+.linhas li span:last-child{font-variant-numeric:tabular-nums;font-weight:600}
+.linhas li.forte{font-size:17px;border-bottom:0}
+.linhas li.ruim span:last-child{color:#ff9b9b}
+.pend{margin:14px 0 0;padding:12px 16px;border-radius:12px;border:1px solid rgba(255,155,155,0.4);background:rgba(255,120,120,0.07);font-size:14px;color:#ffd0d0}
+.pend ul{margin:6px 0 0;padding-left:20px}
+
+/* painel do gasto */
+.sheet-fundo{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,0.6)}
+.sheet{position:fixed;z-index:21;left:50%;bottom:0;transform:translateX(-50%);width:min(640px,100%);max-height:92vh;overflow:auto;padding:22px 20px calc(22px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;border:1px solid rgba(255,255,255,0.12);background:#0e0f16;box-shadow:0 -20px 60px rgba(0,0,0,0.6);animation:fzsheet .22s ease-out}
+@media (min-width:700px){.sheet{bottom:auto;top:50%;transform:translate(-50%,-50%);border-radius:22px}}
+@keyframes fzsheet{from{opacity:0;translate:0 20px}to{opacity:1;translate:0 0}}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px}
+.foto-acoes{display:flex;gap:10px;flex-wrap:wrap}
+.foto-acoes .btn-ghost{cursor:pointer}
+.foto-previa{margin-top:10px}
+.foto-previa img{max-width:160px;max-height:160px;border-radius:10px;display:block}
+.foto-previa .pdf{display:inline-flex;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,0.06);font-size:14px}
+
+/* prévia do e-mail no modo teste */
+#previa{margin-top:20px}
+.previa-email{border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,0.12)}
+.previa-cab{padding:14px 18px;background:rgba(10,10,14,0.7);font-size:13px;color:#c4c9da;overflow-wrap:anywhere}
+.previa-cab b{color:#EFEFEF}
+.previa-corpo{background:#fff;color:#13162a;overflow:auto}
