@@ -3,7 +3,7 @@
    No envio, o relatório e os comprovantes vão por e-mail para o financeiro, em partes se precisar. */
 (function () {
   'use strict';
-  var P = window.Portal, C = window.DespesasCalc;
+  var P = window.Portal, C = window.DespesasCalc, L = window.DespesasLocais;
   var $ = function (id) { return document.getElementById(id); };
   var msg = $('msg');
   var PTAX = ['USD', 'EUR', 'GBP', 'CHF', 'CAD', 'AUD', 'JPY', 'DKK', 'NOK', 'SEK'];
@@ -19,6 +19,7 @@
 
   // ---------- utilidades ----------
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function avisoG(t) { var m = $('g-msg'); m.textContent = t || ''; if (t) m.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
   function aviso(t, ok) { msg.textContent = t || ''; msg.classList.toggle('ok', !!ok); if (t) msg.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   function ocupado(b, s) { b.classList.toggle('is-sending', s); b.disabled = s; }
   var brl = function (n) { return P.fmt.brl(Number(n) || 0); };
@@ -175,7 +176,7 @@
     var d = new Date(), ymd = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
     meus().then(function (l) {
       var anterior = l[0] || {};
-      var rel = { id: 'D' + ymd + '-' + novoId(''), dono: sessao.email, criado: Date.now(), nome: anterior.nome || '', cargo: anterior.cargo || '', destino: '', regiao: 'BR', ida: '', volta: '', adiantamento: 0, motivo: '', obs: '', pernoite: {}, dolar: {}, gastos: [], status: 'rascunho' };
+      var rel = { id: 'D' + ymd + '-' + novoId(''), dono: sessao.email, criado: Date.now(), nome: anterior.nome || '', cargo: anterior.cargo || '', destino: '', pais: 'BR', estado: '', cidade: '', regiao: 'BR', ida: '', volta: '', adiantamento: 0, adiantamentoMoeda: 'BRL', adiantamentoCotacao: 0, motivo: '', obs: '', pernoite: {}, dolar: {}, gastos: [], status: 'rascunho' };
       return salvarRel(rel).then(function () { abrirRel(rel.id); });
     });
   });
@@ -186,34 +187,163 @@
   regSel.innerHTML = Object.keys(C.REGIOES).map(function (k) { var r = C.REGIOES[k]; return '<option value="' + k + '">' + esc(r.nome) + ' (' + (r.moeda === 'BRL' ? brl(r.limite) : usd(r.limite)) + ' por dia)</option>'; }).join('');
   function hintRegiao() {
     var r = C.REGIOES[regSel.value];
-    $('v-regiao-hint').textContent = 'Almoço e janta próprios, somados, até ' + (r.moeda === 'BRL' ? brl(r.limite) : usd(r.limite)) + ' por dia com pernoite. O que passar disso é descontado do salário.';
+    var t = 'Almoço e janta próprios, somados, até ' + (r.moeda === 'BRL' ? brl(r.limite) : usd(r.limite)) + ' por dia com pernoite. O que passar disso é descontado do salário.';
+    var pais = paisSel.value;
+    if (pais && !L.REGIAO[pais]) t = 'A planilha do financeiro não diz qual diária vale para ' + L.nomePais(pais) + '. Escolha a região e confirme com o financeiro. ' + t;
+    $('v-regiao-hint').textContent = t;
   }
+
+  // ---------- país, estado e cidade ----------
+  var paisSel = $('v-pais'), estSel = $('v-estado'), estTxt = $('v-estado-txt'), cidSel = $('v-cidade'), cidTxt = $('v-cidade-txt');
+  (function () {
+    var l = L.paises(), op = function (x) { return '<option value="' + x.c + '">' + esc(x.nome) + '</option>'; };
+    paisSel.innerHTML = '<option value="">Escolha o país</option><optgroup label="Mais usados">' + l.primeiros.map(op).join('') + '</optgroup><optgroup label="Todos os países">' + l.todos.map(op).join('') + '</optgroup>';
+  })();
+  var cacheCidades = {};
+  function cidadesBrasil(uf) {
+    if (cacheCidades[uf]) return cacheCidades[uf];
+    try { var salvo = JSON.parse(localStorage.getItem('fz-cid-' + uf) || 'null'); if (salvo && salvo.length) return (cacheCidades[uf] = Promise.resolve(salvo)); } catch (e) {}
+    cacheCidades[uf] = fetch('https://servicodados.ibge.gov.br/api/v1/localidades/estados/' + uf + '/municipios?orderBy=nome')
+      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function (j) {
+        var l = (j || []).map(function (m) { return m.nome; }).filter(Boolean);
+        if (!l.length) throw new Error();
+        try { localStorage.setItem('fz-cid-' + uf, JSON.stringify(l)); } catch (e) {}
+        return l;
+      }).catch(function () { delete cacheCidades[uf]; return null; });
+    return cacheCidades[uf];
+  }
+  function mostrarEstado(pais, valor) {
+    var lista = L.ESTADOS[pais];
+    estSel.hidden = !lista; estTxt.hidden = !!lista;
+    $('v-estado-lbl').htmlFor = lista ? 'v-estado' : 'v-estado-txt';
+    $('v-estado-lbl').innerHTML = lista ? (pais === 'BR' ? 'Estado' : 'Estado ou província') + ' <span class="req">*</span>' : 'Estado ou província';
+    if (lista) {
+      estSel.innerHTML = '<option value="">Escolha</option>' + lista.map(function (e) { return '<option value="' + esc(e[0]) + '">' + esc(e[1]) + '</option>'; }).join('');
+      estSel.value = valor || ''; estSel.disabled = false;
+    } else if (!pais) {
+      estSel.hidden = false; estTxt.hidden = true; $('v-estado-lbl').htmlFor = 'v-estado';
+      estSel.innerHTML = '<option value="">Escolha o país primeiro</option>'; estSel.disabled = true;
+    } else { estTxt.value = valor || ''; }
+  }
+  // Cidade: lista do IBGE no Brasil; nos outros países (ou sem internet), digitada.
+  function mostrarCidade(pais, uf, valor) {
+    var hint = $('v-cidade-hint');
+    hint.textContent = '';
+    var digitar = function (msgHint) {
+      cidSel.hidden = true; cidTxt.hidden = false; $('v-cidade-lbl').htmlFor = 'v-cidade-txt';
+      cidTxt.value = valor || ''; if (msgHint) hint.textContent = msgHint;
+    };
+    if (pais && pais !== 'BR') { digitar(''); return Promise.resolve(); }
+    cidSel.hidden = false; cidTxt.hidden = true; $('v-cidade-lbl').htmlFor = 'v-cidade';
+    if (!pais || !uf) { cidSel.innerHTML = '<option value="">' + (pais ? 'Escolha o estado primeiro' : 'Escolha o país primeiro') + '</option>'; cidSel.disabled = true; return Promise.resolve(); }
+    cidSel.disabled = true; cidSel.innerHTML = '<option value="">Carregando cidades…</option>';
+    return cidadesBrasil(uf).then(function (l) {
+      if (paisSel.value !== 'BR' || estSel.value !== uf) return;
+      if (!l) { digitar('Não consegui carregar a lista de cidades agora. Digite o nome da cidade.'); return; }
+      cidSel.disabled = false;
+      cidSel.innerHTML = '<option value="">Escolha a cidade</option>' + l.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + '<option value="__outra">Outra (digitar)</option>';
+      if (valor && l.indexOf(valor) > -1) { cidSel.value = valor; cidTxt.hidden = true; }
+      else if (valor) { cidSel.value = '__outra'; cidTxt.hidden = false; cidTxt.value = valor; }
+      else cidSel.value = '';
+    });
+  }
+  paisSel.addEventListener('change', function () {
+    var pais = paisSel.value;
+    mostrarEstado(pais, ''); mostrarCidade(pais, '', '');
+    if (L.REGIAO[pais]) regSel.value = L.REGIAO[pais];
+    moedaDaRegiao();
+  });
+  estSel.addEventListener('change', function () { if (paisSel.value === 'BR') mostrarCidade('BR', estSel.value, ''); });
+  cidSel.addEventListener('change', function () {
+    cidTxt.hidden = cidSel.value !== '__outra';
+    if (!cidTxt.hidden) { cidTxt.value = ''; cidTxt.focus(); }
+  });
+  regSel.addEventListener('change', function () { moedaDaRegiao(); });
+
+  // ---------- adiantamento na moeda da região ----------
+  var adMoeda = $('v-adiant-moeda');
+  function moedaDaRegiao() {
+    var m = C.REGIOES[regSel.value].moeda;
+    if (adMoeda.value !== m) { adMoeda.value = m; mostrarAdiant(true); }
+  }
+  function mostrarAdiant(buscar) {
+    var m = adMoeda.value;
+    $('v-adiant-cot-box').hidden = m === 'BRL';
+    $('v-adiant-m').textContent = m;
+    if (m === 'BRL') { $('v-adiant-cot').value = ''; $('v-adiant-cot-hint').textContent = ''; atualizarHintAdiant(); return; }
+    if (buscar) { $('v-adiant-cot').value = ''; if (atual) atual.adiantamentoCotacaoManual = false; buscarCotAdiant(); }
+    atualizarHintAdiant();
+  }
+  function atualizarHintAdiant() {
+    var m = adMoeda.value, v = lerNumero($('v-adiant').value), cot = lerNumero($('v-adiant-cot').value);
+    $('v-adiant-hint').textContent = m !== 'BRL' && v && cot ? 'Em reais: ' + brl(C.r2(v * cot)) : (m !== 'BRL' ? 'Digite o valor na moeda em que você recebeu.' : '');
+  }
+  function buscarCotAdiant() {
+    var m = adMoeda.value;
+    if (!atual || m === 'BRL' || atual.adiantamentoCotacaoManual) return;
+    var dia = $('v-ida').value || hoje(); if (dia > hoje()) dia = hoje();
+    var hint = $('v-adiant-cot-hint');
+    hint.textContent = 'Buscando a cotação do Banco Central…';
+    ptax(m, menosDias(dia, 7), dia).then(function (t) {
+      if (!atual || adMoeda.value !== m || atual.adiantamentoCotacaoManual) return;
+      var v = cotacaoDoDia(t, dia);
+      if (v) {
+        $('v-adiant-cot').value = dec(v, 4);
+        hint.textContent = 'Cotação de venda do Banco Central do dia ' + P.fmt.data(dia) + ' (ida) ou do último dia útil antes. Pode corrigir se o câmbio do adiantamento foi outro.';
+      } else hint.textContent = 'Não achei a cotação do Banco Central agora. Digite a cotação usada no adiantamento.';
+      lerViagem(); atualizarHintAdiant(); salvarDepois(); desenhar();
+    });
+  }
+  adMoeda.addEventListener('change', function () { mostrarAdiant(true); });
+  $('v-adiant-cot').addEventListener('input', function () { if (atual) atual.adiantamentoCotacaoManual = true; $('v-adiant-cot-hint').textContent = 'Cotação digitada por você.'; });
+  $('v-adiant-cot').addEventListener('blur', function () { var n = lerNumero(this.value); this.value = n ? dec(n, 4) : ''; });
 
   function abrirRel(id) {
     lerRel(id).then(function (rel) {
       if (!rel) { abrirLista(); return; }
       atual = rel;
       if (rel.status === 'enviado') { mostrarEnviado(rel, null); return; }
-      $('v-nome').value = rel.nome || ''; $('v-cargo').value = rel.cargo || ''; $('v-destino').value = rel.destino || '';
+      if (rel.pais == null) { rel.pais = 'BR'; rel.estado = ''; rel.cidade = rel.destino || ''; }
+      $('v-nome').value = rel.nome || ''; $('v-cargo').value = rel.cargo || '';
+      paisSel.value = rel.pais || ''; mostrarEstado(rel.pais, rel.estado);
+      var cid = mostrarCidade(rel.pais, rel.estado, rel.cidade);
       regSel.value = rel.regiao || 'BR'; $('v-ida').value = rel.ida || ''; $('v-volta').value = rel.volta || '';
-      $('v-adiant').value = rel.adiantamento ? dec(rel.adiantamento) : ''; $('v-motivo').value = rel.motivo || ''; $('v-obs').value = rel.obs || '';
+      adMoeda.value = rel.adiantamentoMoeda || 'BRL';
+      $('v-adiant').value = rel.adiantamento ? dec(rel.adiantamento) : '';
+      $('v-adiant-cot').value = rel.adiantamentoCotacao ? dec(rel.adiantamentoCotacao, 4) : '';
+      $('v-adiant-cot-hint').textContent = rel.adiantamentoCotacaoManual ? 'Cotação digitada por você.' : '';
+      mostrarAdiant(false);
+      $('v-motivo').value = rel.motivo || ''; $('v-obs').value = rel.obs || '';
       hintRegiao(); P.limpar(fV);
       tela('rel'); desenhar(); buscarDolar();
+      if (!rel.adiantamentoCotacao) buscarCotAdiant();
+      cid.then(function () { if (atual === rel) { lerViagem(); $('titulo').textContent = atual.destino || 'Novo relatório'; } });
     });
   }
 
   function lerViagem() {
     if (!atual) return;
-    atual.nome = $('v-nome').value.trim(); atual.cargo = $('v-cargo').value.trim(); atual.destino = $('v-destino').value.trim();
+    atual.nome = $('v-nome').value.trim(); atual.cargo = $('v-cargo').value.trim();
+    atual.pais = paisSel.value;
+    atual.estado = estTxt.hidden ? estSel.value : estTxt.value.trim();
+    if (!cidSel.hidden && cidSel.disabled && /Carregando/.test(cidSel.textContent)) { /* lista chegando: mantém a cidade salva */ }
+    else atual.cidade = (cidSel.hidden || cidSel.value === '__outra') ? cidTxt.value.trim() : cidSel.value;
+    atual.destino = L.textoDestino(atual);
     atual.regiao = regSel.value; atual.ida = $('v-ida').value; atual.volta = $('v-volta').value;
-    atual.adiantamento = lerNumero($('v-adiant').value); atual.motivo = $('v-motivo').value.trim(); atual.obs = $('v-obs').value.trim();
+    atual.adiantamentoMoeda = adMoeda.value;
+    atual.adiantamento = lerNumero($('v-adiant').value);
+    atual.adiantamentoCotacao = adMoeda.value === 'BRL' ? 0 : lerNumero($('v-adiant-cot').value);
+    atual.motivo = $('v-motivo').value.trim(); atual.obs = $('v-obs').value.trim();
   }
-  fV.addEventListener('input', function () { lerViagem(); salvarDepois(); desenhar(); });
+  fV.addEventListener('input', function () { lerViagem(); atualizarHintAdiant(); salvarDepois(); desenhar(); });
   fV.addEventListener('change', function (e) {
-    lerViagem(); hintRegiao(); salvarDepois(); desenhar();
+    lerViagem(); hintRegiao(); atualizarHintAdiant(); salvarDepois(); desenhar();
     var k = e.target.getAttribute('data-k');
-    if (k === 'ida' || k === 'volta' || k === 'regiao') buscarDolar();
+    if (k === 'ida' || k === 'volta' || k === 'regiao' || k === 'pais') buscarDolar();
+    if (k === 'ida') buscarCotAdiant();
     if (k === 'ida' && atual.ida && (!atual.volta || atual.volta < atual.ida)) { $('v-volta').value = atual.ida; lerViagem(); }
+    $('titulo').textContent = atual.destino || 'Novo relatório';
   });
   $('v-adiant').addEventListener('blur', function () { var n = lerNumero(this.value); this.value = n ? dec(n) : ''; });
   $('v-obs').addEventListener('input', function () { lerViagem(); salvarDepois(); });
@@ -255,7 +385,7 @@
 
   function resumoHtml(c) {
     var rec = c.aReceber >= 0 ? '<li class="forte"><span>Valor a receber</span><span>' + brl(c.aReceber) + '</span></li>' : '<li class="forte ruim"><span>Valor a devolver</span><span>' + brl(-c.aReceber) + '</span></li>';
-    return '<ul class="linhas"><li><span>Total dos gastos</span><span>' + brl(c.totalGastos) + '</span></li><li><span>Adiantamento</span><span>− ' + brl(c.adiantamento) + '</span></li>' + rec +
+    return '<ul class="linhas"><li><span>Total dos gastos</span><span>' + brl(c.totalGastos) + '</span></li><li><span>Adiantamento' + (c.adiantamentoMoeda !== 'BRL' && c.adiantamentoOriginal ? ' <small>(' + (c.adiantamentoMoeda === 'USD' ? 'US$ ' : '€ ') + dec(c.adiantamentoOriginal) + (c.adiantamentoCotacao ? ' × ' + dec(c.adiantamentoCotacao, 4) : ', falta a cotação') + ')</small>' : '') + '</span><span>− ' + brl(c.adiantamento) + '</span></li>' + rec +
       '<li class="' + (c.diferencaDiaria > 0 ? 'ruim' : '') + '"><span>Diferença de diária (desconto no salário)</span><span>' + brl(c.diferencaDiaria) + '</span></li></ul>';
   }
 
@@ -348,7 +478,7 @@
   $('g-sem').addEventListener('change', function () {
     $('g-sem-box').hidden = !this.checked;
     // Marcar "sem comprovante" tira a foto que estava no gasto.
-    if (this.checked) { fotoNova = null; fotoRemovida = true; previaFoto(''); $('g-sem-motivo').focus(); }
+    if (this.checked) { fotoNova = null; fotoRemovida = true; previaFoto(''); $('g-sem-motivo').focus(); P.marcar(fG, 'comprovante', ''); avisoG(''); }
   });
 
   function previaFoto(thumb, ehPdf, nome) {
@@ -361,7 +491,7 @@
   function abrirGasto(id, dia) {
     var g = id ? atual.gastos.find(function (x) { return x.id === id; }) : null;
     gastoAberto = g; fotoNova = null; fotoRemovida = false;
-    P.limpar(fG);
+    P.limpar(fG); avisoG('');
     $('g-titulo').textContent = g ? 'Corrigir gasto' : 'Novo gasto';
     $('g-excluir').hidden = !g;
     $('g-data').value = g ? g.data : (dia || atual.ida || hoje());
@@ -408,10 +538,10 @@
   }
   function prepararFoto(arquivo) {
     if (!arquivo) return;
-    aviso('');
+    avisoG('');
     if (arquivo.type === 'application/pdf' || /\.pdf$/i.test(arquivo.name)) {
-      if (arquivo.size > 2800000) { aviso('Este PDF é grande demais (máximo 2,8 MB). Tire uma foto do comprovante.'); return; }
-      fotoNova = { blob: arquivo, tipo: 'application/pdf', thumb: '', nome: arquivo.name }; fotoRemovida = false;
+      if (arquivo.size > 2800000) { avisoG('Este PDF tem mais de 2,8 MB e não cabe no e-mail. Tire uma foto do comprovante ou use um PDF menor.'); return; }
+      fotoNova = { blob: arquivo, tipo: 'application/pdf', thumb: '', nome: arquivo.name }; fotoRemovida = false; P.marcar(fG, 'comprovante', '');
       $('g-sem').checked = false; $('g-sem-box').hidden = true; previaFoto('', true, arquivo.name); return;
     }
     $('g-foto-previa').innerHTML = '<span class="hint">Preparando a foto…</span>';
@@ -419,17 +549,17 @@
       var cv = desenharEm(img, 1600);
       var mini = desenharEm(img, 240).toDataURL('image/jpeg', 0.6);
       cv.toBlob(function (blob) {
-        if (!blob) { aviso('Não consegui ler esta foto. Tente de novo.'); previaFoto(''); return; }
-        fotoNova = { blob: blob, tipo: 'image/jpeg', thumb: mini, nome: 'foto.jpg' }; fotoRemovida = false;
+        if (!blob) { avisoG('Não consegui ler esta foto. Tente de novo.'); previaFoto(''); return; }
+        fotoNova = { blob: blob, tipo: 'image/jpeg', thumb: mini, nome: 'foto.jpg' }; fotoRemovida = false; P.marcar(fG, 'comprovante', '');
         $('g-sem').checked = false; $('g-sem-box').hidden = true; previaFoto(mini);
       }, 'image/jpeg', 0.72);
-    }).catch(function () { aviso('Não consegui abrir esta foto. Tente tirar outra.'); previaFoto(''); });
+    }).catch(function () { avisoG('Não consegui abrir este arquivo. Use uma foto (JPG ou PNG) ou um PDF.'); previaFoto(''); });
   }
   $('g-foto-cam').addEventListener('change', function () { prepararFoto(this.files[0]); this.value = ''; });
   $('g-foto-arq').addEventListener('change', function () { prepararFoto(this.files[0]); this.value = ''; });
 
   fG.addEventListener('submit', function (e) {
-    e.preventDefault(); P.limpar(fG);
+    e.preventDefault(); P.limpar(fG); avisoG('');
     var m = moedaEscolhida(), ok = true;
     var g = {
       id: gastoAberto ? gastoAberto.id : novoId('g'),
@@ -439,10 +569,10 @@
     };
     if (!/^\d{4}-\d{2}-\d{2}$/.test(g.data)) ok = !P.marcar(fG, 'data', 'Escolha o dia.') && ok;
     if (!(g.valor > 0)) ok = !P.marcar(fG, 'valor', 'Informe o valor.') && ok;
-    if (!/^[A-Z]{3}$/.test(m)) { aviso('Informe o código da moeda com 3 letras (ex.: BOB).'); ok = false; }
+    if (!/^[A-Z]{3}$/.test(m)) { avisoG('Informe o código da moeda com 3 letras (ex.: BOB).'); ok = false; }
     if (m !== 'BRL' && !(g.cotacao > 0)) ok = !P.marcar(fG, 'cotacao', 'Informe a cotação.') && ok;
     var temFoto = !!fotoNova || (gastoAberto && gastoAberto.temFoto && !fotoRemovida);
-    if (!temFoto && !$('g-sem').checked) { aviso('Tire a foto do comprovante ou marque "Estou sem o comprovante".'); ok = false; }
+    if (!temFoto && !$('g-sem').checked) { P.marcar(fG, 'comprovante', 'Falta o comprovante.'); avisoG('Tire a foto do comprovante, escolha o arquivo ou marque "Estou sem o comprovante".'); ok = false; }
     if ($('g-sem').checked && !temFoto && !g.semComprovante) ok = !P.marcar(fG, 'sem', 'Explique por que está sem o comprovante.') && ok;
     if (!ok) { P.focarPrimeiroErro(fG); return; }
     if (temFoto) g.semComprovante = '';
@@ -457,7 +587,7 @@
       if (m !== 'BRL') { atual.ultimaCotacao = atual.ultimaCotacao || {}; atual.ultimaCotacao[m] = g.cotacao; }
       atual.envio = null;
       return salvarRel(atual);
-    }).then(function () { fecharGasto(); desenhar(); }).catch(function () { aviso('Não consegui salvar no aparelho. Confira se há espaço livre.'); });
+    }).then(function () { fecharGasto(); desenhar(); }).catch(function () { avisoG('Não consegui salvar no aparelho. Confira se há espaço livre.'); });
   });
   $('g-excluir').addEventListener('click', function () {
     if (!gastoAberto || !confirm('Excluir este gasto?')) return;
@@ -483,11 +613,14 @@
   function pendencias(rel) {
     var p = [];
     if (!rel.nome) p.push('Informe o seu nome.');
-    if (!rel.destino) p.push('Informe o destino.');
+    if (!rel.pais) p.push('Escolha o país.');
+    else if (L.ESTADOS[rel.pais] && !rel.estado) p.push('Escolha o estado.');
+    if (!rel.cidade) p.push('Informe a cidade.');
     if (!rel.ida || !rel.volta) p.push('Informe as datas de ida e volta.');
     else if (rel.volta < rel.ida) p.push('A volta está antes da ida.');
     if (!rel.gastos.length) p.push('Lance pelo menos um gasto.');
     var c = C.calcular(rel);
+    if (c.semCotacaoAdiantamento) p.push('Falta a cotação do adiantamento em ' + c.adiantamentoMoeda + '.');
     if (c.semDolar.length) p.push('Falta a cotação do dólar em ' + c.semDolar.map(P.fmt.data).join(', ') + '. Confira a internet e abra o relatório de novo.');
     return p;
   }
@@ -525,8 +658,8 @@
   }
   function dadosEnvio(rel) {
     return JSON.stringify({
-      id: rel.id, nome: rel.nome, cargo: rel.cargo, destino: rel.destino, regiao: rel.regiao, ida: rel.ida, volta: rel.volta,
-      motivo: rel.motivo, obs: rel.obs, adiantamento: rel.adiantamento, pernoite: rel.pernoite, dolar: rel.dolar,
+      id: rel.id, nome: rel.nome, cargo: rel.cargo, destino: rel.destino, pais: rel.pais || '', estado: rel.estado || '', cidade: rel.cidade || '', regiao: rel.regiao, ida: rel.ida, volta: rel.volta,
+      motivo: rel.motivo, obs: rel.obs, adiantamento: rel.adiantamento, adiantamentoMoeda: rel.adiantamentoMoeda || 'BRL', adiantamentoCotacao: rel.adiantamentoCotacao || 0, pernoite: rel.pernoite, dolar: rel.dolar,
       gastos: rel.gastos.map(function (g) { return { id: g.id, data: g.data, categoria: g.categoria, descricao: g.descricao, moeda: g.moeda, valor: g.valor, cotacao: g.cotacao, comprovante: !!g.temFoto, semComprovante: g.semComprovante || '' }; })
     });
   }

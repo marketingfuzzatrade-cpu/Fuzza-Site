@@ -63,3 +63,9 @@ input.codigo{font-size:22px!important;letter-spacing:0.25em;text-transform:upper
 .previa-cab{padding:14px 18px;background:rgba(10,10,14,0.7);font-size:13px;color:#c4c9da;overflow-wrap:anywhere}
 .previa-cab b{color:#EFEFEF}
 .previa-corpo{background:#fff;color:#13162a;overflow:auto}
+
+/* país / adiantamento */
+.valor-moeda{display:grid;grid-template-columns:minmax(120px,40%) 1fr;gap:8px}
+#v-estado-txt,#v-cidade-txt{margin-top:0}
+#v-cidade+#v-cidade-txt:not([hidden]){margin-top:8px}
+#g-msg{margin:12px 0 0}

@@ -100,10 +100,16 @@
     });
 
     total = r2(total);
-    var adiantamento = r2(rel.adiantamento);
+    // Adiantamento: na moeda em que foi recebido, convertido para reais pela cotação do dia da ida.
+    var aMoeda = /^(BRL|USD|EUR)$/.test(rel.adiantamentoMoeda || '') ? rel.adiantamentoMoeda : 'BRL';
+    var aOrig = r2(rel.adiantamento);
+    var aCot = aMoeda === 'BRL' ? 1 : num(rel.adiantamentoCotacao);
+    var adiantamento = r2(aOrig * aCot);
     return {
       regiao: reg, dias: listaDias, porCategoria: porCategoria,
       totalGastos: total, adiantamento: adiantamento,
+      adiantamentoMoeda: aMoeda, adiantamentoOriginal: aOrig, adiantamentoCotacao: aCot,
+      semCotacaoAdiantamento: aMoeda !== 'BRL' && aOrig > 0 && !(aCot > 0),
       aReceber: r2(total - adiantamento),
       diferencaDiaria: r2(desconto),
       semDolar: semDolar

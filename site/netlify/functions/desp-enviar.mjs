@@ -34,12 +34,17 @@ function lerRelatorio(d) {
     nome: txt(d.nome, 120),
     cargo: txt(d.cargo, 80),
     destino: txt(d.destino, 160),
+    pais: /^[A-Z]{2}$/.test(d.pais || '') ? d.pais : '',
+    estado: txt(d.estado, 80),
+    cidade: txt(d.cidade, 120),
     regiao: C.REGIOES[d.regiao] ? d.regiao : 'BR',
     ida: ISO.test(d.ida) ? d.ida : '',
     volta: ISO.test(d.volta) ? d.volta : '',
     motivo: txtLongo(d.motivo, 600),
     obs: txtLongo(d.obs, 1500),
     adiantamento: numero(d.adiantamento, 1e7),
+    adiantamentoMoeda: /^(BRL|USD|EUR)$/.test(d.adiantamentoMoeda || '') ? d.adiantamentoMoeda : 'BRL',
+    adiantamentoCotacao: numero(d.adiantamentoCotacao, 1000),
     pernoite: {},
     dolar: {},
     gastos: []
@@ -77,6 +82,7 @@ function erros(rel) {
   if (!rel.id) e.id = 'Relatório sem número.'
   if (!rel.nome) e.nome = 'Informe o seu nome.'
   if (!rel.destino) e.destino = 'Informe o destino.'
+  if (rel.adiantamentoMoeda !== 'BRL' && rel.adiantamento > 0 && !(rel.adiantamentoCotacao > 0)) e.adiantamento = 'Falta a cotação do adiantamento.'
   if (!rel.ida || !rel.volta || rel.volta < rel.ida) e.datas = 'Confira as datas de ida e volta.'
   if (!rel.gastos.length) e.gastos = 'O relatório não tem gastos.'
   for (const g of rel.gastos) {
@@ -87,6 +93,9 @@ function erros(rel) {
   return e
 }
 
+const nomePais = (c) => { try { return new Intl.DisplayNames(['pt-BR'], { type: 'region' }).of(c) || c } catch { return c } }
+// "US$ 500,00 × 5,5686" quando o adiantamento veio em outra moeda.
+const adiantOrig = (c) => c.adiantamentoMoeda === 'BRL' || !c.adiantamentoOriginal ? '' : `${c.adiantamentoMoeda === 'USD' ? 'US$' : '€'} ${dec(c.adiantamentoOriginal)} × ${dec(c.adiantamentoCotacao, 4)}`
 const nomeCat = (id) => (C.CAT[id] ? C.CAT[id].nome : id)
 const pad = (n) => String(n).padStart(2, '0')
 const nomeComprovante = (g, ext) => `${pad(g.n)}_${g.data}_${g.categoria}.${ext}`
@@ -119,6 +128,7 @@ function htmlRelatorio(rel, calc, email, quando) {
 <table style="border-collapse:collapse;margin:0 0 16px;font-size:14px">
 <tr><td style="padding:2px 16px 2px 0;color:#5b6275">Relatório</td><td><b>${esc(rel.id)}</b></td></tr>
 <tr><td style="padding:2px 16px 2px 0;color:#5b6275">Funcionário</td><td>${esc(rel.nome)}${rel.cargo ? ` (${esc(rel.cargo)})` : ''} · ${esc(email)}</td></tr>
+<tr><td style="padding:2px 16px 2px 0;color:#5b6275">Destino</td><td>${esc([rel.cidade, rel.estado].filter(Boolean).join(', ') || rel.destino)}${rel.pais ? ` · ${esc(nomePais(rel.pais))}` : ''}</td></tr>
 <tr><td style="padding:2px 16px 2px 0;color:#5b6275">Viagem</td><td>${esc(fmtData(rel.ida))} a ${esc(fmtData(rel.volta))} · ${esc(reg.nome)}</td></tr>
 <tr><td style="padding:2px 16px 2px 0;color:#5b6275">Diária de refeição</td><td>${lim} por dia com pernoite (almoço + janta)</td></tr>
 ${rel.motivo ? `<tr><td style="padding:2px 16px 2px 0;color:#5b6275;vertical-align:top">Motivo</td><td>${esc(rel.motivo).replace(/\n/g, '<br>')}</td></tr>` : ''}
@@ -126,7 +136,7 @@ ${rel.motivo ? `<tr><td style="padding:2px 16px 2px 0;color:#5b6275;vertical-ali
 </table>
 <table style="border-collapse:collapse;width:100%;margin:0 0 18px;background:#f4f6fb;border-radius:8px">
 <tr><td style="padding:10px 12px">Total dos gastos<br><b style="font-size:18px">${brl(calc.totalGastos)}</b></td>
-<td style="padding:10px 12px">Adiantamento<br><b style="font-size:18px">${brl(calc.adiantamento)}</b></td>
+<td style="padding:10px 12px">Adiantamento<br><b style="font-size:18px">${brl(calc.adiantamento)}</b>${adiantOrig(calc) ? `<br><span style="font-size:12px;color:#5b6275">${esc(adiantOrig(calc))}</span>` : ''}</td>
 <td style="padding:10px 12px">${receber}</td>
 <td style="padding:10px 12px">Diferença de diária (desconto)<br><b style="font-size:18px;color:${calc.diferencaDiaria > 0 ? '#b42318' : '#13162a'}">${brl(calc.diferencaDiaria)}</b></td></tr>
 </table>
@@ -154,7 +164,7 @@ function csvRelatorio(rel, calc) {
   }
   linhas.push('')
   linhas.push([q('Total dos gastos'), q(dec(calc.totalGastos))].join(';'))
-  linhas.push([q('Adiantamento'), q(dec(calc.adiantamento))].join(';'))
+  linhas.push([q('Adiantamento'), q(dec(calc.adiantamento)), q(adiantOrig(calc))].join(';'))
   linhas.push([q('Valor a receber'), q(dec(calc.aReceber))].join(';'))
   linhas.push([q('Diferença de diária'), q(dec(calc.diferencaDiaria))].join(';'))
   return '﻿' + linhas.join('\r\n')
