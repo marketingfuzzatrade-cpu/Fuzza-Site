@@ -140,7 +140,8 @@ export default async (req, context) => {
   if (!resp.ok || !corpoResp.id) {
     const desc = Array.isArray(corpoResp.errors) ? corpoResp.errors.map((x) => `${x.code}: ${x.description}`).join(' | ') : ''
     console.error(`[loja-checkout] Asaas ${amb.nome} respondeu ${resp.status}: ${desc}`.slice(0, 600))
-    return erro(502, 'Não conseguimos abrir o pagamento agora. Tente de novo em alguns minutos.')
+    // No sandbox mostramos o motivo do Asaas para facilitar o teste; em produção nunca.
+    return erro(502, amb.teste && desc ? `Asaas (teste) recusou: ${desc}`.slice(0, 400) : 'Não conseguimos abrir o pagamento agora. Tente de novo em alguns minutos.')
   }
 
   const link = corpoResp.link || `https://${amb.teste ? 'sandbox.' : ''}asaas.com/checkoutSession/show?id=${encodeURIComponent(corpoResp.id)}`
