@@ -77,7 +77,7 @@ if (process.argv[2] === 'servidor') {
 
   const of = await (await fetchReal(B + '/api/loja/oferta')).json()
   confere(of.ok && of.teste && of.produtos.length === 2, 'oferta: 2 produtos em modo de teste')
-  confere(of.produtos.every((p) => p.preco === 10 && p.disponivel), 'oferta: preço fictício de teste enquanto não há preço real')
+  confere(of.produtos.every((p) => p.preco === 1577 && p.disponivel), 'oferta: preço da oferta')
 
   let r = await post('/api/loja/checkout', { itens: { cn55: 1 }, entrega: 'retirada', aceite: true, comprador: { ...comprador, documento: '11111111111' } })
   let d = await r.json()
@@ -95,10 +95,10 @@ if (process.argv[2] === 'servidor') {
   confere(r.status === 200 && d.ok && /^FZ-\d{8}-[0-9A-F]{6}$/.test(d.numero) && d.link.includes('sandbox.asaas.com'), 'checkout: cria o pagamento e devolve o link do sandbox')
   confere(env.host === 'api-sandbox.asaas.com' && env.headers.access_token === process.env.ASAAS_API_KEY, 'checkout: usa o sandbox com a chave da variável de ambiente')
   confere(env.corpo.items.length === 2 && env.corpo.items.every((i) => i.imageBase64.length > 1000 && i.name.length <= 30), 'checkout: itens com foto e nome no limite do Asaas')
-  confere(env.corpo.items[0].value === 10 && env.corpo.items[0].quantity === 2, 'checkout: preço vem do servidor, não do navegador')
+  confere(env.corpo.items[0].value === 1577 && env.corpo.items[0].quantity === 2, 'checkout: preço vem do servidor, não do navegador')
   confere(env.corpo.externalReference === d.numero && env.corpo.callback.successUrl.endsWith(`compra-confirmada.html?n=${d.numero}`), 'checkout: número do pedido e volta para o site')
   confere(env.corpo.customerData.cpfCnpj === '52998224725' && env.corpo.customerData.addressNumber === 100, 'checkout: dados do comprador vão preenchidos')
-  confere(JSON.stringify(env.corpo.billingTypes) === '["CREDIT_CARD"]' && JSON.stringify(env.corpo.chargeTypes) === '["DETACHED"]', 'checkout: só cartão à vista')
+  confere(JSON.stringify(env.corpo.billingTypes) === '["CREDIT_CARD"]' && JSON.stringify(env.corpo.chargeTypes) === '["DETACHED","INSTALLMENT"]' && env.corpo.installment.maxInstallmentCount === 10, 'checkout: só cartão, em até 10x')
   const numero = d.numero
 
   // webhook

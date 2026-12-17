@@ -15,7 +15,7 @@ export const OFERTA = {
   // Formas de pagamento no checkout do Asaas: 'PIX' e/ou 'CREDIT_CARD' (o checkout do Asaas não tem boleto).
   formasPagamento: ['CREDIT_CARD'],
   // Parcelas no cartão (1 = só à vista). Máximo do Asaas: 21.
-  maxParcelas: 1,
+  maxParcelas: 10,
 
   // Quantas unidades de cada produto uma pessoa pode levar por compra.
   maxPorCompra: 5,
@@ -33,7 +33,7 @@ export const OFERTA = {
       ref: 'CN55 21/4',
       resumo: 'Para pregos de 25 a 57 mm. Leve e ágil para cercas, paletes, caixarias e forros.',
       // Preço por unidade em reais. null = ainda sem preço (o botão de compra fica desligado em produção).
-      preco: null,
+      preco: 1577,
       precoDe: null, // preço "de" riscado, opcional
       estoque: null, // unidades à venda nesta oferta. null = sem limite
       imagem: 'assets/loja/meite/cn55-checkout.jpg',
@@ -55,7 +55,7 @@ export const OFERTA = {
       nome: 'Pregadeira Meite CN70B',
       ref: 'CN70B 23/4',
       resumo: 'Para pregos de 45 a 70 mm. Mais força para estruturas, paletes pesados e madeiramento.',
-      preco: null,
+      preco: 1577,
       precoDe: null,
       estoque: null,
       imagem: 'assets/loja/meite/cn70b-checkout.jpg',
