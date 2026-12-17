@@ -79,7 +79,7 @@ details[open]>summary .chev{transform:rotate(180deg)}
 .comp tbody th{color:#a9afc2;font-weight:400;width:28%}
 
 /* destaques */
-.destaques{display:grid;grid-template-columns:minmax(0,420px);justify-content:center;gap:20px}
+.destaques{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 @media (max-width:860px){.destaques{grid-template-columns:1fr}}
 .destaques .glass+.glass{margin-top:0}
 .destaques figure{margin:0;padding:14px;display:flex;flex-direction:column;gap:14px}

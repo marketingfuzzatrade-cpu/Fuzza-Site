@@ -9,8 +9,8 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
 
   var FOTOS = {
-    cn55: [['cn55-principal', 'Pregadeira Meite CN55, vista lateral'], ['cn55-etiqueta', 'Pregadeira Meite CN55, outro lado'], ['acessorios', 'Acessórios que vêm na caixa']],
-    cn70b: [['cn70b-principal', 'Pregadeira Meite CN70B, vista lateral'], ['cn70b-etiqueta', 'Pregadeira Meite CN70B, outro lado'], ['acessorios', 'Acessórios que vêm na caixa']]
+    cn55: [['cn55-principal', 'Pregadeira Meite CN55, vista lateral'], ['cn55-etiqueta', 'Pregadeira Meite CN55, outro lado'], ['detalhe-bico', 'Bico com protetor transparente'], ['detalhe-entrada-ar', 'Engate de ar de 1/4 polegada'], ['acessorios', 'Acessórios que vêm na caixa']],
+    cn70b: [['cn70b-principal', 'Pregadeira Meite CN70B, vista lateral'], ['cn70b-etiqueta', 'Pregadeira Meite CN70B, outro lado'], ['detalhe-bico', 'Bico com protetor transparente'], ['detalhe-entrada-ar', 'Engate de ar de 1/4 polegada'], ['acessorios', 'Acessórios que vêm na caixa']]
   }
   var F = function (n, p) { return 'assets/loja/meite/' + n + (p ? '-p' : '') + '.webp?v=2' }
 
