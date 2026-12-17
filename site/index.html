@@ -339,6 +339,17 @@ html{scroll-behavior:smooth}
 @media (max-width:760px){.fx-d{display:none}.fx-usd{padding:0 10px;gap:6px}.fx-ptax{padding:0 10px}}
 @media (min-width:1281px){.hdr-bar{flex-wrap:nowrap!important}}
 @media (max-width:1280px){.icon-link.rep-link{display:inline-flex!important;order:2}}
+/* celular: uma linha só (logo, Fale conosco, menu); idioma, representante e cotação aparecem ao abrir o menu */
+@media (max-width:1280px){
+  .hdr-bar{flex-wrap:wrap!important;gap:10px!important}
+  .hdr-bar>a:first-child{margin-right:auto}
+  .hdr-break{display:none!important}
+  .langsw,.fx,.icon-link.rep-link{display:none!important}
+  .hdr-outer.mopen .langsw{display:flex!important;order:6}
+  .hdr-outer.mopen .icon-link.rep-link{display:inline-flex!important;order:7}
+  .hdr-outer.mopen .fx{display:flex!important;order:8;margin-left:0;flex-wrap:wrap}
+}
+
 /* movimento: microtransições, toque, cabeçalho, cookies, envio */
 .navgroup a{transition:background-color 150ms ease,color 150ms ease,box-shadow 150ms ease}
 .langsw button,.menubtn{transition:background-color 150ms ease,color 150ms ease,scale 160ms var(--ease-out)}
@@ -1001,8 +1012,9 @@ html{scroll-behavior:smooth}
     mb.addEventListener('click', function () {
       var open = mn.classList.toggle('open');
       mb.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var ho = mb.closest('.hdr-outer'); if (ho) ho.classList.toggle('mopen', open);
     });
-    all('a', mn).forEach(function (a) { a.addEventListener('click', function () { mn.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); }); });
+    all('a', mn).forEach(function (a) { a.addEventListener('click', function () { mn.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); var ho = mb.closest('.hdr-outer'); if (ho) ho.classList.remove('mopen'); }); });
   }
 
   /* CONTAGEM DOS NÚMEROS */
