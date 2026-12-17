@@ -362,8 +362,8 @@ html{scroll-behavior:smooth}
 .is-off .aura,.is-off .cone,.is-off .shard,.is-off .shard::after,.is-off .horizon::after,.is-off .f5-ic,.is-off .f5-fill{animation-play-state:paused}
 @media (min-width:1281px) and (max-width:1400px){.fx-d{display:none}.navgroup a{padding:9px 11px}.hdr-right{gap:8px!important}.langsw button{min-width:30px}.icon-link{width:40px;height:40px}.fx-usd,.fx-ptax{padding:0 10px}.hdr-cta{padding-left:16px}}
 .hdr-cta{white-space:nowrap}
-/* cabeçalho enxuto: redes, área do representante e cotação ficam no rodapé */
-.hdr-right .icon-link,.hdr-right .fx{display:none!important}
+/* cabeçalho enxuto: Instagram e LinkedIn ficam só no rodapé */
+.hdr-right .icon-link:not(.rep-link){display:none!important}
 @media (max-width:360px){.hdr-outer{padding-left:14px!important;padding-right:14px!important}.fx-ptax svg{display:none}.hdr-bar{gap:10px!important}}
 @media (max-width:400px){.hdr-cta{padding:0 4px 0 12px;font-size:13px;gap:6px}.hdr-cta .dot{width:30px;height:30px}.langsw button{min-width:28px;padding:0 4px}}
 /* aviso de cookies */
@@ -386,12 +386,12 @@ html{scroll-behavior:smooth}
 <a href="#inicio" aria-label="Fuzza Trade" style="display:flex;align-items:center;min-height:44px"><img src="assets/w_fuzza.png" alt="Fuzza Trade" class="hdr-logo" style="height:38px;width:auto;display:block"></a>
 <div class="hdr-mid" style="display:flex;align-items:center;gap:12px">
 <div class="glass navgroup" id="mnav" style="display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:4px;border-radius:12px">
-<a href="pregadeiras-meite.html" data-i18n="nav_loja" style="font-weight:700">Loja</a>
 <a href="#inicio" data-nav="inicio" data-i18n="nav_inicio">Início</a>
 <a href="#sobre" data-nav="sobre" data-i18n="nav_sobre">Sobre</a>
 <a href="#servicos" data-nav="servicos" data-i18n="nav_servicos">Serviços</a>
 <a href="#catalogos" data-nav="catalogos" data-i18n="nav_catalogos">Segmentos</a>
 <a href="#trabalhe" data-nav="trabalhe" data-i18n="nav_trabalhe">Trabalhe conosco</a>
+<a href="pregadeiras-meite.html" data-i18n="nav_loja" style="font-weight:700">Loja</a>
 
 </div>
 <a class="btn-primary hdr-cta" href="#contato"><span data-i18n="nav_cta">Fale conosco</span> <span class="dot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
