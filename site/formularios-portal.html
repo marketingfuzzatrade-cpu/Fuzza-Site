@@ -70,5 +70,32 @@
   <textarea name="instrucoes"></textarea>
 </form>
 <p>Página interna.</p>
+<!-- Venda exclusiva Kazza Shop (pregadeiras): aviso de venda paga, enviado pelo webhook do Asaas. -->
+<form name="venda-loja" method="POST" data-netlify="true" netlify-honeypot="campo-extra" hidden>
+  <input type="hidden" name="form-name" value="venda-loja">
+  <input name="campo-extra">
+  <textarea name="subject"></textarea>
+  <textarea name="numero"></textarea>
+  <textarea name="pago_em"></textarea>
+  <textarea name="email"></textarea>
+  <textarea name="comprador"></textarea>
+  <textarea name="produtos"></textarea>
+  <textarea name="entrega"></textarea>
+  <textarea name="total"></textarea>
+  <textarea name="asaas"></textarea>
+</form>
+<form name="venda-loja-teste" method="POST" data-netlify="true" netlify-honeypot="campo-extra" hidden>
+  <input type="hidden" name="form-name" value="venda-loja-teste">
+  <input name="campo-extra">
+  <textarea name="subject"></textarea>
+  <textarea name="numero"></textarea>
+  <textarea name="pago_em"></textarea>
+  <textarea name="email"></textarea>
+  <textarea name="comprador"></textarea>
+  <textarea name="produtos"></textarea>
+  <textarea name="entrega"></textarea>
+  <textarea name="total"></textarea>
+  <textarea name="asaas"></textarea>
+</form>
 </body>
 </html>
