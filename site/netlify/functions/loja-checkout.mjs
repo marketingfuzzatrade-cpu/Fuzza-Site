@@ -12,7 +12,7 @@ const arred = (n) => Math.round(n * 100) / 100
 
 function numeroPedido() {
   const d = new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10).replace(/-/g, '')
-  return `KZ-${d}-${randomBytes(3).toString('hex').toUpperCase()}`
+  return `FZ-${d}-${randomBytes(3).toString('hex').toUpperCase()}`
 }
 
 async function imagemBase64(origem, caminho) {
