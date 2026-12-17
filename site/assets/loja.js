@@ -12,7 +12,7 @@
     cn55: [['cn55-principal', 'Pregadeira Meite CN55, vista lateral'], ['cn55-etiqueta', 'Pregadeira Meite CN55, outro lado'], ['acessorios', 'Acessórios que vêm na caixa']],
     cn70b: [['cn70b-principal', 'Pregadeira Meite CN70B, vista lateral'], ['cn70b-etiqueta', 'Pregadeira Meite CN70B, outro lado'], ['acessorios', 'Acessórios que vêm na caixa']]
   }
-  var F = function (n, p) { return 'assets/loja/meite/' + n + (p ? '-p' : '') + '.webp' }
+  var F = function (n, p) { return 'assets/loja/meite/' + n + (p ? '-p' : '') + '.webp?v=2' }
 
   var oferta = null
   var carrinho = {}
