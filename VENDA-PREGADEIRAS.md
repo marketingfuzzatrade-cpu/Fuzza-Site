@@ -1,4 +1,4 @@
-# Venda exclusiva Kazza Shop: pregadeiras Meite (pagamento pelo Asaas)
+# Venda exclusiva Fuzza: pregadeiras Meite (pagamento pelo Asaas)
 
 Página: `/pregadeiras-meite.html` (fora do menu e com `noindex`; divulgue pelo link).
 Depois do pagamento o comprador volta para `/compra-confirmada.html`.

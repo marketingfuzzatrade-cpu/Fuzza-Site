@@ -1,4 +1,4 @@
-/* Venda exclusiva Kazza Shop | complementa portal.css (mesma linguagem: preto, azul #3354a1, amarelo #fbbf26, vidro) */
+/* Venda exclusiva Fuzza | complementa portal.css (mesma linguagem: preto, azul #3354a1, amarelo #fbbf26, vidro) */
 html{scroll-behavior:smooth;scroll-padding-top:20px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .loja .w{padding-bottom:0}
@@ -7,7 +7,7 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
 .loja section.hero{margin-top:0}
 .faixa-teste{position:relative;z-index:2;margin:0;padding:10px 20px;text-align:center;font-size:14px;font-weight:600;background:#fbbf26;color:#13162a}
 .topo{padding-top:22px!important}
-.logo-kazza{height:52px!important;width:auto}
+.logo-fuzza{height:52px!important;width:auto}
 .btn-sm{min-height:40px;padding:0 14px;font-size:14px}
 
 /* hero */

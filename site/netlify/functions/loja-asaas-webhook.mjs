@@ -77,7 +77,7 @@ async function avisar(req, context, p) {
   const linhas = p.itens.map((it) => `<tr><td style="padding:6px;border-bottom:1px solid #eee">${it.quantidade} x ${esc(it.nome)}<br><span style="color:#777">Ref. ${esc(it.ref)}</span></td><td style="padding:6px;border-bottom:1px solid #eee;text-align:right">${brl(it.preco * it.quantidade)}</td></tr>`).join('')
   const m = await enviarSmtp({
     para: c.email,
-    remetente: 'Kazza Shop',
+    remetente: 'Fuzza',
     assunto: `${teste ? '[TESTE] ' : ''}Pagamento confirmado | Pedido ${p.numero}`,
     html: `<div style="font-family:Arial,Helvetica,sans-serif;color:#222;max-width:640px">
 <h1 style="font-size:22px;color:#13162a;margin:0 0 8px">Pagamento confirmado</h1>

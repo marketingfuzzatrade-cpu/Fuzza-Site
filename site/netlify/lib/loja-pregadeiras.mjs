@@ -1,4 +1,4 @@
-// Venda exclusiva das pregadeiras pneumáticas Meite (Kazza Shop).
+// Venda exclusiva das pregadeiras pneumáticas Meite (Fuzza).
 // TUDO o que muda na oferta fica aqui: preço, parcelas, formas de pagamento, entrega, prazo e estoque.
 // O preço que vale é SEMPRE o deste arquivo (o navegador só mostra; quem cobra é a função).
 // Nada de chave do Asaas aqui: ela fica na variável de ambiente ASAAS_API_KEY do Netlify.
@@ -6,7 +6,7 @@ import { getStore } from '@netlify/blobs'
 
 export const OFERTA = {
   id: 'pregadeiras-meite',
-  titulo: 'Venda exclusiva Kazza Shop: pregadeiras pneumáticas Meite',
+  titulo: 'Venda exclusiva Fuzza: pregadeiras pneumáticas Meite',
 
   // Data e hora (horário de Brasília) em que a venda fecha. null = sem prazo.
   // Exemplo: '2027-01-31T23:59:00-03:00'
@@ -23,7 +23,7 @@ export const OFERTA = {
   // Como o comprador recebe. valor = custo somado ao pedido (0 = grátis).
   // A primeira opção é a que vem marcada.
   entrega: [
-    { id: 'retirada', nome: 'Retirar na Kazza Shop', detalhe: 'Combinamos o dia da retirada depois do pagamento.', valor: 0 }
+    { id: 'retirada', nome: 'Retirar na Fuzza', detalhe: 'Combinamos o dia da retirada depois do pagamento.', valor: 0 }
   ],
 
   produtos: [

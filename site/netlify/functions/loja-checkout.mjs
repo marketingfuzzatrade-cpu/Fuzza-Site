@@ -77,7 +77,7 @@ export default async (req, context) => {
     itensAsaas.push({
       externalReference: it.id,
       name: it.nome.slice(0, 30),
-      description: `Ref. ${it.ref} · Venda exclusiva Kazza Shop`.slice(0, 150),
+      description: `Ref. ${it.ref} · Venda exclusiva Fuzza`.slice(0, 150),
       quantity: it.quantidade,
       value: it.preco,
       imageBase64: await imagemBase64(origem, it.imagem)
@@ -127,7 +127,7 @@ export default async (req, context) => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'User-Agent': 'KazzaShopSite/1.0',
+        'User-Agent': 'FuzzaSite/1.0',
         access_token: process.env.ASAAS_API_KEY
       },
       body: JSON.stringify(corpo)

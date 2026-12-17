@@ -1,4 +1,4 @@
-/* Venda exclusiva Kazza Shop (pregadeiras Meite): monta os produtos a partir de /api/loja/oferta,
+/* Venda exclusiva Fuzza (pregadeiras Meite): monta os produtos a partir de /api/loja/oferta,
    cuida do carrinho e envia o pedido para /api/loja/checkout, que devolve o link de pagamento do Asaas. */
 (function () {
   'use strict'
