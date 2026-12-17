@@ -5,21 +5,39 @@
 import {
   json, iguaisSeguro, enviarFormulario, emLinhas, enviarSmtp, smtpConfigurado, esc, fmtCpf, fmtCnpj, fmtTel, fmtEndereco
 } from '../lib/comum.mjs'
-import { lojaVendas } from '../lib/loja-pregadeiras.mjs'
+import { lojaVendas, ambienteAsaas } from '../lib/loja-pregadeiras.mjs'
 
 const brl = (n) => Number(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 const ok = () => json(200, { ok: true })
 const STATUS = { CHECKOUT_PAID: 'pago', CHECKOUT_CANCELED: 'cancelado', CHECKOUT_EXPIRED: 'expirado' }
 
+// Só no sandbox: guarda o resultado da última chamada do Asaas para conferir o teste (GET devolve isso).
+const anotar = async (context, dados) => {
+  if (!ambienteAsaas(context).teste) return
+  try { await lojaVendas().setJSON('diag/ultimo', { quando: new Date().toISOString(), ...dados }) } catch {}
+}
+
 export default async (req, context) => {
+  if (req.method === 'GET' && ambienteAsaas(context).teste) {
+    const d = await lojaVendas().get('diag/ultimo', { type: 'json' }).catch(() => null)
+    return json(200, { ok: true, ultimo: d })
+  }
   if (req.method !== 'POST') return json(405, { ok: false })
   const token = process.env.ASAAS_WEBHOOK_TOKEN || ''
   const recebido = req.headers.get('asaas-access-token') || ''
-  if (token.length < 32 || !iguaisSeguro(token, recebido)) return json(401, { ok: false })
+  if (token.length < 32 || !iguaisSeguro(token, recebido)) {
+    await anotar(context, {
+      resultado: 'token recusado',
+      tokenNoSite: token.length < 32 ? `curto demais (${token.length} caracteres, mínimo 32)` : 'ok',
+      tokenRecebidoTamanho: recebido.length, tokenDoSiteTamanho: token.length
+    })
+    return json(401, { ok: false })
+  }
 
   let ev
   try { ev = JSON.parse(await req.text()) } catch { return json(400, { ok: false }) }
   const novoStatus = STATUS[ev?.event]
+  await anotar(context, { resultado: 'recebido', evento: ev?.event || null, checkout: ev?.checkout?.id || null })
   const checkoutId = ev?.checkout?.id
   // Eventos que não interessam: responde 200 para o Asaas não pausar a fila.
   if (!novoStatus || !checkoutId) return ok()
