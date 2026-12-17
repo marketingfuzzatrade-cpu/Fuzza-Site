@@ -13,7 +13,7 @@ export const OFERTA = {
   encerraEm: null,
 
   // Formas de pagamento no checkout do Asaas: 'PIX' e/ou 'CREDIT_CARD' (o checkout do Asaas não tem boleto).
-  formasPagamento: ['PIX', 'CREDIT_CARD'],
+  formasPagamento: ['CREDIT_CARD'],
   // Parcelas no cartão (1 = só à vista). Máximo do Asaas: 21.
   maxParcelas: 1,
 
@@ -23,7 +23,7 @@ export const OFERTA = {
   // Como o comprador recebe. valor = custo somado ao pedido (0 = grátis).
   // A primeira opção é a que vem marcada.
   entrega: [
-    { id: 'retirada', nome: 'Retirar na Fuzza', detalhe: 'Combinamos o dia da retirada depois do pagamento.', valor: 0 }
+    { id: 'retirada', nome: 'Retirada ou entrega a combinar', detalhe: 'Você combina a retirada ou a entrega direto com o vendedor depois da compra.', valor: 0 }
   ],
 
   produtos: [

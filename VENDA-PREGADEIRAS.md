@@ -7,7 +7,7 @@ Depois do pagamento o comprador volta para `/compra-confirmada.html`.
 
 1. A página lê preços e condições de `/api/loja/oferta`.
 2. O comprador escolhe a quantidade, a entrega e preenche os dados (nome, CPF ou CNPJ, e-mail, celular, endereço).
-3. `/api/loja/checkout` confere tudo, calcula o total com os preços do servidor e cria um **Checkout do Asaas** (PIX e/ou cartão). O comprador é levado para a página de pagamento do Asaas, já com os dados preenchidos.
+3. `/api/loja/checkout` confere tudo, calcula o total com os preços do servidor e cria um **Checkout do Asaas** (hoje só cartão; o PIX é combinado direto com o vendedor). O comprador é levado para a página de pagamento do Asaas, já com os dados preenchidos.
 4. Quando o Asaas confirma o pagamento, ele avisa `/api/loja/asaas-webhook`. Só esse aviso confirma a venda. A função:
    - marca o pedido como pago e conta as unidades vendidas (para o estoque da oferta);
    - manda um aviso para a equipe pelo formulário **venda-loja** do Netlify Forms;
@@ -17,7 +17,7 @@ Pedidos ficam guardados no Netlify Blobs, loja `loja-vendas`.
 
 ## Onde mudar a oferta
 
-Tudo fica em `site/netlify/lib/loja-pregadeiras.mjs`: preço de cada pregadeira (`preco`), preço "de" (`precoDe`), estoque, parcelas no cartão (`maxParcelas`), formas de pagamento (`PIX`, `CREDIT_CARD`; o Checkout do Asaas não tem boleto), opções de entrega e data de fim (`encerraEm`).
+Tudo fica em `site/netlify/lib/loja-pregadeiras.mjs`: preço de cada pregadeira (`preco`), preço "de" (`precoDe`), estoque, parcelas no cartão (`maxParcelas`), formas de pagamento (hoje só `CREDIT_CARD`; também aceita `PIX`; o Checkout do Asaas não tem boleto), opções de entrega e data de fim (`encerraEm`).
 
 Enquanto `preco` for `null`, a pregadeira aparece como "Preço em breve" e não pode ser comprada no site publicado. Nas prévias (sandbox) é usado um preço fictício de R$ 10,00 para testar.
 

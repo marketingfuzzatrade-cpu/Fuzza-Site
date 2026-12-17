@@ -98,7 +98,7 @@ if (process.argv[2] === 'servidor') {
   confere(env.corpo.items[0].value === 10 && env.corpo.items[0].quantity === 2, 'checkout: preço vem do servidor, não do navegador')
   confere(env.corpo.externalReference === d.numero && env.corpo.callback.successUrl.endsWith(`compra-confirmada.html?n=${d.numero}`), 'checkout: número do pedido e volta para o site')
   confere(env.corpo.customerData.cpfCnpj === '52998224725' && env.corpo.customerData.addressNumber === 100, 'checkout: dados do comprador vão preenchidos')
-  confere(JSON.stringify(env.corpo.billingTypes) === '["PIX","CREDIT_CARD"]' && JSON.stringify(env.corpo.chargeTypes) === '["DETACHED"]', 'checkout: PIX e cartão à vista')
+  confere(JSON.stringify(env.corpo.billingTypes) === '["CREDIT_CARD"]' && JSON.stringify(env.corpo.chargeTypes) === '["DETACHED"]', 'checkout: só cartão à vista')
   const numero = d.numero
 
   // webhook
