@@ -33,7 +33,7 @@ export const OFERTA = {
       ref: 'CN55 21/4',
       resumo: 'Para pregos de 25 a 57 mm. Leve e ágil para cercas, paletes, caixarias e forros.',
       // Preço por unidade em reais. null = ainda sem preço (o botão de compra fica desligado em produção).
-      preco: 1577,
+      preco: 1570,
       precoDe: null, // preço "de" riscado, opcional
       estoque: null, // unidades à venda nesta oferta. null = sem limite
       imagem: 'assets/loja/meite/cn55-checkout.jpg',
@@ -55,7 +55,7 @@ export const OFERTA = {
       nome: 'Pregadeira Meite CN70B',
       ref: 'CN70B 23/4',
       resumo: 'Para pregos de 45 a 70 mm. Mais força para estruturas, paletes pesados e madeiramento.',
-      preco: 1577,
+      preco: 1687,
       precoDe: null,
       estoque: null,
       imagem: 'assets/loja/meite/cn70b-checkout.jpg',
